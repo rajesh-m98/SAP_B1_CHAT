@@ -328,6 +328,16 @@ class UpdateWorkspaceMetaRequest(BaseModel):
     category: str | None = "General"
     description: str | None = ""
 
+
+class VisualRebuildItem(BaseModel):
+    key: str
+    summary: str
+    prompt: str = ""
+
+
+class VisualRebuildRequest(BaseModel):
+    items: list[VisualRebuildItem]
+
 def generate_session_id(question: str) -> str:
     """Generates a simple session hash. The frontend can also send one."""
     return "default"
@@ -529,6 +539,19 @@ def clear_conversation_history(request: ClearConversationRequest):
     """No-op for HANA persistence: history is preserved per U_ID and CHAT_ID."""
     logger.info(f"Session ended cleanly: {request.session_id}")
     return {"status": "success", "message": "Session closed."}
+
+
+@app.post("/api/v1/visuals/rebuild")
+def rebuild_history_visuals(request: VisualRebuildRequest):
+    """Rebuilds Plotly/chart payloads for saved historical messages containing Markdown tables."""
+    visuals: dict[str, dict | None] = {}
+    for item in request.items[:25]:
+        try:
+            visuals[item.key] = build_visual_from_summary(item.summary, user_prompt=item.prompt or "")
+        except Exception as exc:
+            logger.warning("Visual rebuild warning for key %s: %s", item.key, exc)
+            visuals[item.key] = None
+    return {"visuals": visuals}
 
  # Next Workspace / Chat / Question ID" endpoints for the frontend to get the next available IDs for a user.
 @app.get("/api/v1/ws/next_ws_id/{u_id}")

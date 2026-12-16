@@ -509,3 +509,193 @@
 2026-12-16 18:44:30,581 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
 2026-12-16 18:45:02,622 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
 2026-12-16 18:45:14,956 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:47:49,540 - INFO - Starting background RAM dictionary fetch...
+2026-12-16 18:47:49,542 - INFO - Refreshing SAP Entity Dictionary in background...
+2026-12-16 18:47:51,368 - INFO - SAP Entity Dictionary updated successfully.
+2026-12-16 18:48:08,558 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 18:48:08,689 - INFO - list_dashboards(u_id=1, ws_id=2) -> 4 dashboard(s)
+2026-12-16 18:48:08,836 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 18:48:16,478 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 18:48:16,579 - INFO - list_dashboards(u_id=1, ws_id=2) -> 4 dashboard(s)
+2026-12-16 18:48:16,674 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 18:48:27,925 - INFO - list_dashboards(u_id=1, ws_id=2) -> 4 dashboard(s)
+2026-12-16 18:48:41,426 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:48:41,685 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:48:41,915 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:48:42,021 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:48:42,112 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:48:42,223 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:50:19,193 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 18:50:19,339 - INFO - list_dashboards(u_id=1, ws_id=2) -> 4 dashboard(s)
+2026-12-16 18:50:19,468 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 18:50:21,034 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 18:50:21,168 - INFO - list_dashboards(u_id=1, ws_id=2) -> 4 dashboard(s)
+2026-12-16 18:50:21,426 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 18:50:23,874 - INFO - list_dashboards(u_id=1, ws_id=2) -> 4 dashboard(s)
+2026-12-16 18:50:43,274 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:50:43,400 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:50:43,497 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:50:43,591 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:50:43,675 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:50:43,779 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:52:05,650 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 18:52:05,746 - INFO - list_dashboards(u_id=1, ws_id=2) -> 4 dashboard(s)
+2026-12-16 18:52:05,853 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 18:52:09,875 - INFO - list_dashboards(u_id=1, ws_id=2) -> 4 dashboard(s)
+2026-12-16 18:52:20,926 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:52:21,039 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:52:21,138 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:52:21,232 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:52:21,324 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:52:21,422 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:52:21,512 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:52:21,593 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:52:21,688 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:52:21,791 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:52:21,890 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:52:51,631 - INFO - list_dashboards(u_id=1, ws_id=2) -> 4 dashboard(s)
+2026-12-16 18:53:21,112 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:53:48,018 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:53:55,930 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:53:56,049 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:53:56,154 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:53:56,267 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:53:56,366 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:53:56,471 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:53:56,860 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 18:53:56,862 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 18:54:10,711 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 18:54:10,815 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 18:54:10,911 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 18:54:13,444 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 18:54:36,876 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:54:37,002 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:37,085 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:37,188 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:37,270 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:37,358 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:37,460 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:37,577 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:37,699 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:37,827 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:37,934 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:38,038 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:38,118 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:38,260 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:38,344 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:38,428 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:38,538 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:38,618 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:38,712 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:38,811 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:38,912 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 18:54:50,900 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 18:54:50,992 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 18:54:51,093 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 18:55:21,539 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 18:55:21,621 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 18:55:21,720 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 18:55:29,048 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 18:55:29,148 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 18:55:29,256 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 18:55:34,842 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 18:55:34,952 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 18:55:35,046 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 19:03:50,740 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 19:03:50,856 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 19:03:50,952 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 19:05:02,006 - INFO - Session ended cleanly: default
+2026-12-16 19:08:35,624 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 19:08:35,738 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 19:08:35,858 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 19:08:43,927 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 19:08:44,347 - INFO - UDFs Detected in SQL: U_Brand
+2026-12-16 19:08:47,922 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 19:09:13,933 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 19:09:14,237 - INFO - UDFs Detected in SQL: U_GProp
+2026-12-16 19:09:18,029 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 19:10:24,170 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 19:10:24,305 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 19:10:24,436 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 19:10:27,924 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 19:10:28,035 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 19:10:28,139 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 19:10:42,891 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 19:10:59,401 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 19:10:59,589 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 19:10:59,691 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 19:10:59,794 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 19:10:59,914 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 19:11:00,025 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-16 19:45:12,410 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 19:45:12,525 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 19:45:12,625 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 19:47:15,849 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 19:47:15,980 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 19:47:16,094 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 19:47:33,674 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 19:47:33,780 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 19:47:33,885 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 21:06:23,778 - INFO - Session ended cleanly: default
+2026-12-16 21:06:43,007 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 21:06:43,144 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 21:06:43,267 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 21:07:03,056 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 21:07:03,150 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 21:07:03,258 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-16 21:07:45,489 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-16 21:07:45,603 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-16 21:07:45,740 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-17 02:00:27,076 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-17 02:00:27,202 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-17 02:00:27,327 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-17 02:00:46,551 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-17 02:00:46,665 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-17 02:00:46,773 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-17 02:00:50,150 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-17 02:00:50,264 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-17 02:00:50,378 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-17 02:01:58,629 - ERROR - Excel Export Error: At least one sheet must be visible
+2026-12-17 02:02:07,447 - ERROR - Excel Export Error: At least one sheet must be visible
+2026-12-17 02:02:21,276 - ERROR - Excel Export Error: At least one sheet must be visible
+2026-12-17 02:03:05,729 - ERROR - Excel Export Error: At least one sheet must be visible
+2026-12-17 02:08:25,074 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-17 02:08:25,183 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-17 02:08:25,326 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-17 02:08:49,848 - ERROR - Excel Export Error: At least one sheet must be visible
+2026-12-17 02:09:00,867 - ERROR - Excel Export Error: At least one sheet must be visible
+2026-12-17 02:09:15,979 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-17 02:09:16,079 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-17 02:09:16,194 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-17 02:09:20,977 - ERROR - Excel Export Error: At least one sheet must be visible
+2026-12-17 02:09:28,537 - ERROR - Excel Export Error: At least one sheet must be visible
+2026-12-17 02:09:35,462 - ERROR - Excel Export Error: At least one sheet must be visible
+2026-12-17 02:10:37,162 - INFO - Starting background RAM dictionary fetch...
+2026-12-17 02:10:37,164 - INFO - Refreshing SAP Entity Dictionary in background...
+2026-12-17 02:10:40,227 - INFO - SAP Entity Dictionary updated successfully.
+2026-12-17 02:10:59,918 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-17 02:11:00,027 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-17 02:11:00,136 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-17 02:11:04,272 - ERROR - Excel Export Error: At least one sheet must be visible
+2026-12-17 02:11:27,688 - ERROR - Excel Export Error: At least one sheet must be visible
+2026-12-17 02:12:44,341 - INFO - Starting background RAM dictionary fetch...
+2026-12-17 02:12:44,342 - INFO - Refreshing SAP Entity Dictionary in background...
+2026-12-17 02:12:47,244 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-17 02:12:47,371 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-17 02:12:47,484 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-17 02:12:47,699 - INFO - SAP Entity Dictionary updated successfully.
+2026-12-17 02:14:05,744 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-17 02:14:10,213 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-17 02:14:10,935 - INFO - UDFs Detected in SQL: U_DelWC
+2026-12-17 02:14:13,049 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-17 02:14:56,191 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-17 02:15:01,924 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-17 02:15:02,547 - INFO - UDFs Detected in SQL: U_DelWC, U_GProp, U_NLC
+2026-12-17 02:15:07,454 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-17 02:16:08,997 - INFO - Session ended cleanly: default
+2026-12-17 02:16:18,151 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-17 02:16:18,271 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-17 02:16:18,395 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)
+2026-12-17 02:20:33,537 - INFO - list_dashboards(u_id=1, ws_id=1) -> 5 dashboard(s)
+2026-12-17 02:20:33,649 - INFO - list_dashboards(u_id=1, ws_id=2) -> 5 dashboard(s)
+2026-12-17 02:20:33,763 - INFO - list_dashboards(u_id=1, ws_id=3) -> 5 dashboard(s)

@@ -261,6 +261,37 @@ document.addEventListener("DOMContentLoaded", () => {
   init3DNeuralCanvas("app-ambient-canvas", { nodeCount: 16, alphaScale: 0.65 });
   initLoginCardTilt();
 
+  // --- Helper: Non-blocking In-App Toast Notifications ---
+  function showAppToast(message, type = "error", durationMs = 4600) {
+    let stack = document.getElementById("app-toast-stack");
+    if (!stack) {
+      stack = document.createElement("div");
+      stack.id = "app-toast-stack";
+      stack.className = "app-toast-stack";
+      stack.setAttribute("aria-live", "polite");
+      document.body.appendChild(stack);
+    }
+    const toast = document.createElement("div");
+    toast.className = `app-toast is-${type}`;
+    const body = document.createElement("span");
+    body.textContent = String(message || "Something went wrong.");
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "app-toast-close";
+    closeBtn.textContent = "✕";
+    closeBtn.setAttribute("aria-label", "Dismiss notification");
+    const dismiss = () => {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    };
+    closeBtn.addEventListener("click", dismiss);
+    toast.append(body, closeBtn);
+    stack.appendChild(toast);
+    if (durationMs > 0) {
+      setTimeout(dismiss, durationMs);
+    }
+  }
+  window.showAppToast = showAppToast;
+
   // --- Helper: Live AI Avatar Node ---
   function createAssistantAvatar(isLive = false) {
     const avatar = document.createElement("div");
@@ -310,15 +341,15 @@ document.addEventListener("DOMContentLoaded", () => {
         chatName.textContent = selectedTitle;
         appBreadcrumb.append(separatorTwo, chatName);
       }
-    } else if (workspaceNavigationOpen && !viewTitle) {
+    } else if (workspaceNavigationOpen && !viewTitle && !currentChatTitle) {
       const item = document.createElement("span");
       item.className = "breadcrumb-item";
       item.textContent = selectedWsCategory === "All" ? "Workspaces" : `Workspaces (${selectedWsCategory})`;
       appBreadcrumb.appendChild(item);
     } else {
       const item = document.createElement("span");
-      item.className = "breadcrumb-item";
-      item.textContent = viewTitle || "New Conversation";
+      item.className = "breadcrumb-item breadcrumb-current";
+      item.textContent = viewTitle || currentChatTitle || "New Conversation";
       appBreadcrumb.appendChild(item);
     }
   }
@@ -449,7 +480,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (conv.backendChatId) {
       currentChatId = Number(conv.backendChatId);
       currentQuesId = Number(conv.quesId) || 1;
-      currentChatTitle = conv.chatTitle || null;
+      currentChatTitle = conv.chatTitle || conv.title || null;
       sessionStorage.setItem("sap_chat_id", String(currentChatId));
       sessionStorage.setItem("sap_ques_id", String(currentQuesId));
       if (currentChatTitle) {
@@ -457,18 +488,25 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         sessionStorage.removeItem("sap_chat_title");
       }
+    } else {
+      currentChatTitle = conv.chatTitle || conv.title || null;
     }
 
     renderConversationsList();
-    updateBreadcrumb();
+    updateBreadcrumb(currentChatTitle || conv.title || "Conversation");
 
     messagesList.innerHTML = "";
     emptyState.classList.add("hidden");
 
     if (conv.messages && conv.messages.length > 0) {
-      conv.messages.forEach(msg => {
+      const rebuildRequests = [];
+      const rebuildTargets = new Map();
+      let lastUserPrompt = "";
+
+      conv.messages.forEach((msg, idx) => {
         try {
           if (msg.role === "user") {
+            lastUserPrompt = msg.text || "";
             const row = document.createElement("div");
             row.className = "chat-row user";
             row.innerHTML = `
@@ -486,14 +524,18 @@ document.addEventListener("DOMContentLoaded", () => {
             content.innerHTML = window.marked ? marked.parse(msg.text || "") : escapeHtml(msg.text || "");
             bubble.appendChild(content);
 
+            const chartBox = document.createElement("div");
+            bubble.appendChild(chartBox);
             if (msg.visual) {
-              const chartBox = document.createElement("div");
-              bubble.appendChild(chartBox);
               try {
                 renderVisualChart(chartBox, msg.visual);
               } catch (chartErr) {
                 console.warn("Could not render cached chart", chartErr);
               }
+            } else if (msg.text && msg.text.includes("|")) {
+              const key = String(idx);
+              rebuildRequests.push({ key, summary: msg.text, prompt: lastUserPrompt });
+              rebuildTargets.set(key, { msg, chartBox });
             }
 
             if (msg.pdfContent) appendPdfDownloadButton(bubble, msg.pdfContent);
@@ -532,6 +574,17 @@ document.addEventListener("DOMContentLoaded", () => {
           console.warn("Error rendering cached message", msgErr);
         }
       });
+
+      if (rebuildRequests.length > 0) {
+        rebuildHistoryVisuals(rebuildRequests, sessionId, (key, visual) => {
+          const target = rebuildTargets.get(key);
+          if (!target) return;
+          target.msg.visual = visual;
+          renderVisualChart(target.chartBox, visual);
+        }, () => {
+          saveUserConversations(convs);
+        });
+      }
     } else {
       emptyState.classList.remove("hidden");
     }
@@ -1380,7 +1433,7 @@ document.addEventListener("DOMContentLoaded", () => {
       currentChatId = Number(data.chat_id);
     } catch (err) {
       workspaceChatCreationBusy = false;
-      alert("Could not create the chat. Please try again.");
+      showAppToast("Could not create the chat. Please try again.", "error");
       return;
     }
 
@@ -1444,8 +1497,13 @@ document.addEventListener("DOMContentLoaded", () => {
     messagesList.innerHTML = "";
     emptyState.classList.add("hidden");
 
-    (chatObj.messages || []).forEach(msg => {
+    const rebuildRequests = [];
+    const rebuildTargets = new Map();
+    let lastWsUserPrompt = "";
+
+    (chatObj.messages || []).forEach((msg, idx) => {
       if (msg.role === "user") {
+        lastWsUserPrompt = msg.text || "";
         appendUserMessage(msg.text);
       } else {
         const row = document.createElement("div");
@@ -1456,6 +1514,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const content = document.createElement("div");
         content.innerHTML = window.marked ? marked.parse(msg.text || "") : escapeHtml(msg.text || "");
         bubble.appendChild(content);
+
+        const chartBox = document.createElement("div");
+        bubble.appendChild(chartBox);
+        if (msg.visual) {
+          try {
+            renderVisualChart(chartBox, msg.visual);
+          } catch (chartErr) {
+            console.warn("Could not render workspace chart", chartErr);
+          }
+        } else if (msg.text && msg.text.includes("|")) {
+          const key = String(idx);
+          rebuildRequests.push({ key, summary: msg.text, prompt: lastWsUserPrompt });
+          rebuildTargets.set(key, { msg, chartBox });
+        }
 
         if (msg.pdfContent) appendPdfDownloadButton(bubble, msg.pdfContent);
 
@@ -1474,6 +1546,15 @@ document.addEventListener("DOMContentLoaded", () => {
         messagesList.appendChild(row);
       }
     });
+
+    if (rebuildRequests.length > 0) {
+      rebuildHistoryVisuals(rebuildRequests, currentSessionId, (key, visual) => {
+        const target = rebuildTargets.get(key);
+        if (!target) return;
+        target.msg.visual = visual;
+        renderVisualChart(target.chartBox, visual);
+      });
+    }
 
     scrollToBottom();
   }
@@ -1523,6 +1604,7 @@ document.addEventListener("DOMContentLoaded", () => {
     sessionStorage.setItem("sap_ques_id", "1");
     sessionStorage.removeItem("sap_chat_title");
     createNewConversation();
+    updateBreadcrumb("New Conversation");
   }
 
   function updateCurrentConversationTitle(title) {
@@ -1537,6 +1619,7 @@ document.addEventListener("DOMContentLoaded", () => {
       saveUserConversations(convs);
       renderConversationsList();
     }
+    if (!currentWsId) updateBreadcrumb(title);
   }
 
   function appendMessageToSession(role, data) {
@@ -1934,7 +2017,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function startListening() {
     if (!recognition) {
-      alert("Voice-to-Text is supported in Google Chrome, Microsoft Edge, and Safari. Please use a supported browser.");
+      showAppToast("Voice-to-Text is supported in Google Chrome, Microsoft Edge, and Safari.", "info");
       return;
     }
 
@@ -2275,46 +2358,173 @@ document.addEventListener("DOMContentLoaded", () => {
     scrollToBottom();
   }
 
-  // --- 9. Plotly Visual Rendering (Dark Glass Palette) ---
+  // --- 9. Plotly Visual Rendering (Dark Glass Palette + bdata Decode + ECharts Fallback) ---
+  function decodePlotlyTypedValue(val) {
+    if (val && typeof val === "object" && !Array.isArray(val) && typeof val.bdata === "string" && typeof val.dtype === "string") {
+      try {
+        const binStr = atob(val.bdata);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        const buf = bytes.buffer;
+        switch (val.dtype) {
+          case "f8": return Array.from(new Float64Array(buf));
+          case "f4": return Array.from(new Float32Array(buf));
+          case "i4": return Array.from(new Int32Array(buf));
+          case "u4": return Array.from(new Uint32Array(buf));
+          case "i2": return Array.from(new Int16Array(buf));
+          case "u2": return Array.from(new Uint16Array(buf));
+          case "i1": return Array.from(new Int8Array(buf));
+          case "u1": return Array.from(new Uint8Array(buf));
+          default: return [];
+        }
+      } catch (e) {
+        return [];
+      }
+    }
+    if (Array.isArray(val)) return val.map(decodePlotlyTypedValue);
+    if (val && typeof val === "object") {
+      const out = {};
+      for (const [k, v] of Object.entries(val)) {
+        if (k !== "template") out[k] = decodePlotlyTypedValue(v);
+      }
+      return out;
+    }
+    return val;
+  }
+
+  function renderChartFallbackWithECharts(targetEl, chart) {
+    if (!targetEl || !window.DashboardCharts || !chart || !Array.isArray(chart.data) || !chart.data.length) return;
+    const rawType = String(chart.default_type || "bar").toLowerCase();
+    const chartType = rawType === "pie" ? "pie" : (rawType === "line" || rawType === "area" ? "line" : "bar");
+    const yKeys = Array.isArray(chart.y_keys) ? chart.y_keys : [];
+    const series = yKeys.map(field => ({
+      field,
+      label: field,
+      format: chart.metric_unit === "currency" ? "currency" : (chart.metric_unit === "percent" ? "percentage" : "number")
+    }));
+    targetEl.style.height = "380px";
+    window.DashboardCharts.render(
+      targetEl,
+      chartType,
+      "",
+      chart.x_key,
+      series,
+      chart.data,
+      null,
+      { orientation: rawType === "hbar" ? "horizontal" : "vertical", height: 380 }
+    );
+  }
+
+  async function rebuildHistoryVisuals(items, expectedSessionId, onVisualReady, onAllDone) {
+    if (!Array.isArray(items) || !items.length) return;
+    try {
+      const res = await fetch("/api/v1/visuals/rebuild", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items })
+      });
+      if (!res.ok) return;
+      const payload = await res.json();
+      if (currentSessionId !== expectedSessionId) return;
+      const visuals = (payload && payload.visuals) || {};
+      let anyUpdated = false;
+      for (const [key, visual] of Object.entries(visuals)) {
+        if (visual) {
+          onVisualReady(key, visual);
+          anyUpdated = true;
+        }
+      }
+      if (anyUpdated && typeof onAllDone === "function") onAllDone();
+    } catch (err) {
+      console.warn("Could not rebuild history visuals:", err);
+    }
+  }
+
   function renderVisualChart(container, visual) {
-    if (!visual || !window.Plotly) return;
+    if (!visual || !container) return;
 
     let charts = Array.isArray(visual.charts) ? visual.charts : [];
     if (!charts.length && visual.chart) charts = [visual.chart];
     if (!charts.length && visual.plotly_fig) charts = [{ plotly_fig: visual.plotly_fig }];
 
     charts.forEach(chart => {
-      if (!chart || !chart.plotly_fig) return;
+      if (!chart || (!chart.plotly_fig && (!Array.isArray(chart.data) || !chart.data.length))) return;
 
       const chartDivId = "chart_" + Math.random().toString(36).substring(2, 9);
       const chartWrapper = document.createElement("div");
       chartWrapper.className = "chart-container";
-      chartWrapper.innerHTML = `<div id="${chartDivId}" style="width: 100%; min-height: 380px;"></div>`;
+      const plotEl = document.createElement("div");
+      plotEl.id = chartDivId;
+      plotEl.style.width = "100%";
+      plotEl.style.minHeight = "380px";
+      chartWrapper.appendChild(plotEl);
       container.appendChild(chartWrapper);
 
-      const fig = chart.plotly_fig;
-      if (fig.layout) {
-        fig.layout.font = { color: "#FAFAFA", family: "Manrope, Inter, sans-serif" };
-        fig.layout.paper_bgcolor = "rgba(0,0,0,0)";
-        fig.layout.plot_bgcolor = "rgba(0,0,0,0)";
-        fig.layout.colorway = ["#10B981", "#F59E0B", "#E4E4E7", "#34D399", "#FBBF24"];
-        fig.layout.hoverlabel = {
-          bgcolor: "#141419",
-          font: { color: "#FAFAFA", family: "Manrope, Inter, sans-serif", size: 12 },
-          bordercolor: "#10B981"
-        };
-        if (fig.layout.xaxis) {
-          fig.layout.xaxis.gridcolor = "rgba(255, 255, 255, 0.08)";
-          fig.layout.xaxis.color = "#A1A1AA";
-        }
-        if (fig.layout.yaxis) {
-          fig.layout.yaxis.gridcolor = "rgba(255, 255, 255, 0.08)";
-          fig.layout.yaxis.color = "#A1A1AA";
-        }
+      if (!window.Plotly || !chart.plotly_fig) {
+        renderChartFallbackWithECharts(plotEl, chart);
+        return;
       }
 
-      Plotly.newPlot(chartDivId, fig.data, fig.layout, { responsive: true, displayModeBar: false });
-      activeCharts.push(chartDivId);
+      const chatPalette = ["#10B981", "#F59E0B", "#34D399", "#FBBF24", "#E4E4E7"];
+      const decodedData = decodePlotlyTypedValue(chart.plotly_fig.data || []).map((trace, idx) => {
+        if (!trace || typeof trace !== "object") return trace;
+        const color = chatPalette[idx % chatPalette.length];
+        if (trace.marker && (!trace.marker.color || trace.marker.color === "#636efa" || trace.marker.color === "#EF553B")) {
+          trace.marker = { ...trace.marker, color };
+        }
+        if (trace.line && (!trace.line.color || trace.line.color === "#636efa" || trace.line.color === "#EF553B")) {
+          trace.line = { ...trace.line, color };
+        }
+        return trace;
+      });
+      const decodedLayout = decodePlotlyTypedValue(chart.plotly_fig.layout || {});
+      delete decodedLayout.template;
+      decodedLayout.autosize = true;
+      decodedLayout.font = { color: "#FAFAFA", family: "Manrope, Inter, sans-serif", size: 12 };
+      decodedLayout.paper_bgcolor = "rgba(0,0,0,0)";
+      decodedLayout.plot_bgcolor = "rgba(0,0,0,0)";
+      decodedLayout.colorway = ["#10B981", "#F59E0B", "#E4E4E7", "#34D399", "#FBBF24"];
+      decodedLayout.hoverlabel = {
+        bgcolor: "#141419",
+        font: { color: "#FAFAFA", family: "Manrope, Inter, sans-serif", size: 12 },
+        bordercolor: "#10B981"
+      };
+      decodedLayout.xaxis = {
+        ...(decodedLayout.xaxis || {}),
+        gridcolor: "rgba(255, 255, 255, 0.08)",
+        linecolor: "rgba(255, 255, 255, 0.16)",
+        color: "#A1A1AA",
+        automargin: true
+      };
+      decodedLayout.yaxis = {
+        ...(decodedLayout.yaxis || {}),
+        gridcolor: "rgba(255, 255, 255, 0.08)",
+        linecolor: "rgba(255, 255, 255, 0.16)",
+        color: "#A1A1AA",
+        automargin: true
+      };
+
+      const mountPlot = () => {
+        try {
+          const maybePromise = Plotly.newPlot(plotEl, decodedData, decodedLayout, { responsive: true, displayModeBar: false });
+          if (maybePromise && typeof maybePromise.catch === "function") {
+            maybePromise.catch(err => {
+              console.warn("Plotly render failed, falling back to ECharts:", err);
+              renderChartFallbackWithECharts(plotEl, chart);
+            });
+          }
+          activeCharts.push(chartDivId);
+        } catch (err) {
+          console.warn("Plotly sync render failed, falling back to ECharts:", err);
+          renderChartFallbackWithECharts(plotEl, chart);
+        }
+      };
+
+      if (plotEl.offsetWidth === 0) {
+        requestAnimationFrame(mountPlot);
+      } else {
+        mountPlot();
+      }
     });
 
     scrollToBottom();
@@ -2332,7 +2542,15 @@ document.addEventListener("DOMContentLoaded", () => {
         })
       });
 
-      if (!res.ok) throw new Error("Excel export failed");
+      if (!res.ok) {
+        const responseText = await res.text();
+        let message = responseText || "Excel export failed";
+        try {
+          const parsed = JSON.parse(responseText);
+          message = parsed.detail || message;
+        } catch (_parseErr) {}
+        throw new Error(message);
+      }
 
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
@@ -2344,7 +2562,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
     } catch (e) {
-      alert("Failed to export Excel report: " + e.message);
+      showAppToast("Excel export notice: " + (e.message || "Could not generate Excel report."), "error");
     }
   }
 
@@ -2379,7 +2597,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      alert("Failed to export PDF report: " + error.message);
+      showAppToast("PDF export notice: " + (error.message || "Could not generate PDF report."), "error");
     }
   }
 

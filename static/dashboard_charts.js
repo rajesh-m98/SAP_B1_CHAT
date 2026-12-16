@@ -1,5 +1,6 @@
 (function () {
   const instances = [];
+  const observers = [];
 
   function normalizeMonthLabel(value) {
     if (value == null) return "";
@@ -33,8 +34,19 @@
     return null;
   }
 
+  function formatAxisTick(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return String(value ?? "");
+    const abs = Math.abs(num);
+    if (abs >= 10000000) return `${(num / 10000000).toFixed(1).replace(/\.0$/, "")} Cr`;
+    if (abs >= 100000) return `${(num / 100000).toFixed(1).replace(/\.0$/, "")} L`;
+    return num.toLocaleString("en-IN");
+  }
+
   window.DashboardCharts = {
     disposeAll() {
+      observers.forEach(observer => observer.disconnect());
+      observers.length = 0;
       instances.forEach(instance => instance.dispose());
       instances.length = 0;
     },
@@ -46,6 +58,13 @@
       }
       const instance = window.echarts.init(container);
       instances.push(instance);
+      if (typeof ResizeObserver === "function") {
+        const observer = new ResizeObserver(() => {
+          if (!instance.isDisposed()) instance.resize();
+        });
+        observer.observe(container);
+        observers.push(observer);
+      }
       const themeStyles = getComputedStyle(document.documentElement);
       const theme = {
         primary: themeStyles.getPropertyValue("--primary").trim(),
@@ -85,7 +104,10 @@
         return normalizeMonthLabel(row[xAxisField]);
       });
 
-      const palette = [theme.primary, "#315872", "#5A7C94", "#7D9AAF", "#A2BAC9", "#C4D3DE"];
+      const palette = ["#10B981", "#F59E0B", "#E4E4E7", "#34D399", "#FBBF24"];
+      const gridColor = "rgba(255, 255, 255, 0.08)";
+      const axisColor = "rgba(255, 255, 255, 0.22)";
+      const labelColor = theme.secondaryText || "#A1A1AA";
       const option = {
         animation: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         animationDuration: 900,
@@ -93,15 +115,15 @@
         title: { show: false },
         tooltip: {
           trigger: "item",
-          backgroundColor: theme.surface,
-          borderColor: theme.border,
-          textStyle: { color: theme.primary }
+          backgroundColor: "#141419",
+          borderColor: "rgba(16, 185, 129, 0.35)",
+          textStyle: { color: "#FAFAFA" }
         },
         legend: {
-          top: 28,
-          textStyle: { color: theme.secondaryText }
+          top: 4,
+          textStyle: { color: labelColor, fontSize: 12 }
         },
-        textStyle: { color: theme.secondaryText },
+        textStyle: { color: labelColor },
         color: palette
       };
 
@@ -111,7 +133,7 @@
         option.legend = {
           bottom: 2,
           left: "center",
-          textStyle: { color: theme.secondaryText }
+          textStyle: { color: labelColor }
         };
         option.series = [{
           type: "pie",
@@ -120,9 +142,9 @@
             ? ["32%", "58%"]
             : ["46%", "68%"],
           roseType: chartType === "pie" ? false : undefined,
-          itemStyle: { borderRadius: 8, borderColor: theme.surface, borderWidth: 3 },
-          emphasis: { scale: true, scaleSize: 8, itemStyle: { shadowBlur: 18, shadowColor: theme.primaryTint } },
-          label: { color: theme.secondaryText },
+          itemStyle: { borderRadius: 8, borderColor: "#141419", borderWidth: 3 },
+          emphasis: { scale: true, scaleSize: 8, itemStyle: { shadowBlur: 18, shadowColor: "rgba(16, 185, 129, 0.35)" } },
+          label: { color: labelColor },
           data: rows.map(row => ({
             name: String(row[xAxisField] ?? ""),
             value: Number(row[firstSeries.field]) || 0
@@ -136,7 +158,9 @@
             ? items[0].axisValueLabel
             : items[0] && items[0].name;
           const lines = items.map(item => {
-            const seriesItem = series.find(candidate => (candidate.name || candidate.field) === item.seriesName);
+            const seriesItem = series.find(candidate =>
+              (candidate.label || candidate.name || candidate.field) === item.seriesName
+            );
             const format = seriesItem && seriesItem.format;
             let value = Number(item.value);
             if (!Number.isFinite(value)) value = item.value;
@@ -145,7 +169,7 @@
               display = `₹${value.toLocaleString("en-IN")}`;
             } else if (typeof value === "number" && format === "percentage") {
               display = `${value.toLocaleString("en-IN")}%`;
-            } else if (typeof value === "number" && format === "number") {
+            } else if (typeof value === "number") {
               display = value.toLocaleString("en-IN");
             }
             return `${item.marker} ${item.seriesName}: ${display}`;
@@ -153,12 +177,20 @@
           return [label, ...lines].filter(Boolean).join("<br>");
         };
         const horizontal = chartType === "bar" && options.orientation === "horizontal";
+        const hasZoom = !horizontal && rows.length > 10;
+        const rotateLabels = !horizontal && categories.length > 7;
         if (horizontal) {
-          option.grid = { left: "4%", right: "5%", top: "8%", bottom: "8%", containLabel: true };
+          option.grid = { left: 10, right: 20, top: series.length > 1 ? 36 : 12, bottom: 12, containLabel: true };
           option.xAxis = {
             type: "value",
-            splitLine: { lineStyle: { color: theme.primaryTint } },
-            axisLabel: { color: theme.secondaryText, formatter: value => Number(value).toLocaleString("en-IN") }
+            splitNumber: 4,
+            splitLine: { lineStyle: { color: gridColor } },
+            axisLabel: {
+              color: labelColor,
+              fontSize: 11,
+              hideOverlap: true,
+              formatter: formatAxisTick
+            }
           };
           option.yAxis = {
             type: "category",
@@ -167,39 +199,51 @@
             axisLine: { show: false },
             axisTick: { show: false },
             axisLabel: {
-              color: theme.secondaryText,
-              width: 150,
+              color: labelColor,
+              fontSize: 11,
+              width: 140,
               overflow: "truncate",
               ellipsis: "...",
               interval: 0
             }
           };
         } else {
-          option.grid = { left: "5%", right: "4%", top: "12%", bottom: "12%", containLabel: true };
+          option.grid = {
+            left: 12,
+            right: 18,
+            top: series.length > 1 ? 40 : 16,
+            bottom: hasZoom ? 50 : (rotateLabels ? 24 : 14),
+            containLabel: true
+          };
           option.xAxis = {
             type: "category",
             data: categories,
-            axisLine: { lineStyle: { color: theme.border } },
+            axisLine: { lineStyle: { color: axisColor } },
             axisTick: { show: false },
             axisLabel: {
-              color: theme.secondaryText,
-              interval: 0,
-              rotate: chartType === "bar" && categories.length > 6 ? 35 : 0,
+              color: labelColor,
+              fontSize: 11,
+              interval: "auto",
+              hideOverlap: true,
+              rotate: rotateLabels ? 32 : 0,
+              margin: 10,
               overflow: "truncate",
               ellipsis: "...",
-              width: 70
+              width: rotateLabels ? 84 : 96
             }
           };
           option.yAxis = {
             type: "value",
-            splitLine: { lineStyle: { color: theme.primaryTint } },
-            axisLabel: { color: theme.secondaryText, formatter: value => Number(value).toLocaleString("en-IN") }
+            splitNumber: 5,
+            splitLine: { lineStyle: { color: gridColor } },
+            axisLabel: { color: labelColor, fontSize: 11, formatter: formatAxisTick }
           };
         }
         option.legend.show = series.length > 1;
-        option.legend.top = 4;
+        option.legend.top = 2;
+        option.legend.left = "center";
         option.series = series.map((item, seriesIndex) => ({
-          name: item.name || item.field,
+          name: item.label || item.name || item.field,
           type: chartType === "line" ? "line" : "bar",
           smooth: chartType === "line",
           symbolSize: 7,
@@ -217,10 +261,31 @@
           emphasis: { focus: "series", itemStyle: { shadowBlur: 10, shadowColor: theme.primaryTint } },
           data: rows.map(row => Number(row[item.field]) || 0)
         }));
-        if (rows.length > 10) {
+        if (hasZoom) {
           option.dataZoom = [
-            { type: "inside", start: 0, end: 70 },
-            { type: "slider", height: 16, bottom: 4, borderColor: theme.border, backgroundColor: theme.surfaceSoft, textStyle: { color: theme.secondaryText } }
+            { type: "inside", start: 0, end: 100 },
+            {
+              type: "slider",
+              height: 18,
+              bottom: 4,
+              start: 0,
+              end: 100,
+              brushSelect: false,
+              borderColor: "rgba(255, 255, 255, 0.14)",
+              backgroundColor: "#101216",
+              fillerColor: "rgba(16, 185, 129, 0.16)",
+              handleStyle: { color: "#10B981", borderColor: "#6EE7B7" },
+              moveHandleStyle: { color: "#10B981" },
+              dataBackground: {
+                lineStyle: { color: "#10B981", opacity: 0.45 },
+                areaStyle: { color: "#10B981", opacity: 0.12 }
+              },
+              selectedDataBackground: {
+                lineStyle: { color: "#F59E0B", opacity: 0.85 },
+                areaStyle: { color: "#F59E0B", opacity: 0.18 }
+              },
+              textStyle: { color: labelColor, fontSize: 10 }
+            }
           ];
         }
       }
@@ -235,7 +300,9 @@
     },
 
     resize() {
-      instances.forEach(instance => instance.resize());
+      instances.forEach(instance => {
+        if (!instance.isDisposed()) instance.resize();
+      });
     }
   };
 

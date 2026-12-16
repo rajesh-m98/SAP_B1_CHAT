@@ -443,3 +443,69 @@
 2026-12-16 14:59:25,883 - INFO - UDFs Detected in SQL: U_GProp, U_NLC
 2026-12-16 14:59:30,884 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
 2026-12-16 14:59:40,515 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 15:25:15,617 - INFO - Starting background RAM dictionary fetch...
+2026-12-16 15:25:15,618 - INFO - Refreshing SAP Entity Dictionary in background...
+2026-12-16 15:25:15,621 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:25:15,622 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:25:15,623 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:25:15,623 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:25:15,624 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:25:15,624 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:25:15,625 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:25:15,625 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:25:15,626 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:25:15,626 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:25:15,627 - INFO - SAP Entity Dictionary updated successfully.
+2026-12-16 15:28:37,705 - INFO - Starting background RAM dictionary fetch...
+2026-12-16 15:28:37,706 - INFO - Refreshing SAP Entity Dictionary in background...
+2026-12-16 15:28:37,714 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:28:37,715 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:28:37,716 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:28:37,717 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:28:37,718 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:28:37,719 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:28:37,720 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:28:37,721 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:28:37,722 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:28:37,723 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-16 15:28:37,724 - INFO - SAP Entity Dictionary updated successfully.
+2026-12-16 15:29:29,516 - INFO - Starting background RAM dictionary fetch...
+2026-12-16 15:29:29,517 - INFO - Refreshing SAP Entity Dictionary in background...
+2026-12-16 15:29:29,520 - ERROR - Cache Fetch Error: Invalid URL '/GetUserData': No scheme supplied. Perhaps you meant https:///GetUserData?
+2026-12-16 15:29:29,521 - ERROR - Cache Fetch Error: Invalid URL '/GetUserData': No scheme supplied. Perhaps you meant https:///GetUserData?
+2026-12-16 15:29:29,522 - ERROR - Cache Fetch Error: Invalid URL '/GetUserData': No scheme supplied. Perhaps you meant https:///GetUserData?
+2026-12-16 15:29:29,522 - ERROR - Cache Fetch Error: Invalid URL '/GetUserData': No scheme supplied. Perhaps you meant https:///GetUserData?
+2026-12-16 15:29:29,522 - ERROR - Cache Fetch Error: Invalid URL '/GetUserData': No scheme supplied. Perhaps you meant https:///GetUserData?
+2026-12-16 15:29:29,523 - ERROR - Cache Fetch Error: Invalid URL '/GetUserData': No scheme supplied. Perhaps you meant https:///GetUserData?
+2026-12-16 15:29:29,524 - ERROR - Cache Fetch Error: Invalid URL '/GetUserData': No scheme supplied. Perhaps you meant https:///GetUserData?
+2026-12-16 15:29:29,525 - ERROR - Cache Fetch Error: Invalid URL '/GetUserData': No scheme supplied. Perhaps you meant https:///GetUserData?
+2026-12-16 15:29:29,526 - ERROR - Cache Fetch Error: Invalid URL '/GetUserData': No scheme supplied. Perhaps you meant https:///GetUserData?
+2026-12-16 15:29:29,526 - ERROR - Cache Fetch Error: Invalid URL '/GetUserData': No scheme supplied. Perhaps you meant https:///GetUserData?
+2026-12-16 15:29:29,527 - INFO - SAP Entity Dictionary updated successfully.
+2026-12-16 15:31:14,654 - INFO - Starting background RAM dictionary fetch...
+2026-12-16 15:31:14,654 - INFO - Refreshing SAP Entity Dictionary in background...
+2026-12-16 15:31:16,533 - INFO - SAP Entity Dictionary updated successfully.
+2026-12-16 18:09:04,493 - INFO - Starting background RAM dictionary fetch...
+2026-12-16 18:09:04,494 - INFO - Refreshing SAP Entity Dictionary in background...
+2026-12-16 18:09:06,524 - INFO - SAP Entity Dictionary updated successfully.
+2026-12-16 18:13:40,446 - INFO - Session ended cleanly: default
+2026-12-16 18:16:56,302 - INFO - Session ended cleanly: default
+2026-12-16 18:22:39,542 - INFO - Session ended cleanly: default
+2026-12-16 18:26:52,022 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:26:58,332 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:28:47,991 - INFO - Session ended cleanly: default
+2026-12-16 18:29:55,559 - INFO - Session ended cleanly: default
+2026-12-16 18:31:32,440 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:32:08,019 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:32:18,914 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:34:01,645 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:34:32,356 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:34:41,775 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:38:09,003 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:38:42,494 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:38:52,312 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:41:30,910 - INFO - Session ended cleanly: default
+2026-12-16 18:42:25,444 - INFO - Session ended cleanly: default
+2026-12-16 18:44:30,581 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:45:02,622 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-16 18:45:14,956 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"

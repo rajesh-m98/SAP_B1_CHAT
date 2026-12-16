@@ -56,6 +56,69 @@
     return result.data;
   }
 
+  function setCardSpan(card, span) {
+    card.classList.remove(
+      "dashboard-span-3",
+      "dashboard-span-4",
+      "dashboard-span-5",
+      "dashboard-span-6",
+      "dashboard-span-7",
+      "dashboard-span-8",
+      "dashboard-span-12"
+    );
+    card.classList.add(`dashboard-span-${span}`);
+  }
+
+  function balanceDashboardGrid(grid) {
+    const cards = Array.from(grid.children);
+    const kpiCards = cards.filter(card => card.classList.contains("dashboard-component-kpi"));
+    if (kpiCards.length) {
+      let idx = 0;
+      while (idx < kpiCards.length) {
+        const remaining = kpiCards.length - idx;
+        const perRow = remaining === 1 ? 1 : remaining === 2 ? 2 : remaining === 3 ? 3 : 4;
+        const span = Math.floor(12 / perRow);
+        for (let k = 0; k < perRow; k++) {
+          setCardSpan(kpiCards[idx + k], span);
+        }
+        idx += perRow;
+      }
+    }
+
+    const bodyCards = cards.filter(card => !card.classList.contains("dashboard-component-kpi"));
+    let i = 0;
+    while (i < bodyCards.length) {
+      const current = bodyCards[i];
+      const currentLayout = current.dataset.layout || "wide";
+      const next = bodyCards[i + 1];
+      const nextLayout = next ? (next.dataset.layout || "wide") : null;
+
+      if (currentLayout === "full" || current.classList.contains("dashboard-component-text")) {
+        setCardSpan(current, 12);
+        i += 1;
+        continue;
+      }
+
+      if (next && nextLayout !== "full" && !next.classList.contains("dashboard-component-text")) {
+        if (currentLayout === "wide" && nextLayout === "compact") {
+          setCardSpan(current, 8);
+          setCardSpan(next, 4);
+        } else if (currentLayout === "compact" && nextLayout === "wide") {
+          setCardSpan(current, 4);
+          setCardSpan(next, 8);
+        } else {
+          setCardSpan(current, 6);
+          setCardSpan(next, 6);
+        }
+        i += 2;
+        continue;
+      }
+
+      setCardSpan(current, 12);
+      i += 1;
+    }
+  }
+
   window.DashboardRenderer = {
     render(container, dashboardJson, queryResults) {
       if (!container) return;
@@ -162,6 +225,7 @@
         card.dataset.componentId = String(component.id || "");
 
         if (component.type === "text") {
+          card.dataset.layout = "full";
           card.innerHTML = `
             <h3>${escapeText(component.title || "Insight")}</h3>
             <p>${escapeText(component.insight || "")}</p>`;
@@ -221,18 +285,15 @@
 
         if (component.type === "chart") {
           if (!allowedCharts.has(component.chartType)) return;
-          if (!component.layout) {
-            if (component.chartType === "pie" || component.chartType === "doughnut") {
-              card.classList.add("dashboard-component-compact");
-            } else if (component.chartType === "line") {
-              card.classList.add("dashboard-component-wide");
-            } else {
-              card.classList.add("dashboard-component-wide");
-            }
-          }
-          if (component.layout === "wide") card.classList.add("dashboard-component-wide");
-          if (component.layout === "full") card.classList.add("dashboard-component-full");
-          if (component.layout === "compact") card.classList.add("dashboard-component-compact");
+          const resolvedLayout = component.layout || (
+            (component.chartType === "pie" || component.chartType === "doughnut")
+              ? "compact"
+              : (component.chartType === "line" ? "full" : "wide")
+          );
+          card.dataset.layout = resolvedLayout;
+          if (resolvedLayout === "wide") card.classList.add("dashboard-component-wide");
+          if (resolvedLayout === "full") card.classList.add("dashboard-component-full");
+          if (resolvedLayout === "compact") card.classList.add("dashboard-component-compact");
           card.innerHTML = `
             <div class="dashboard-card-heading">
               <h3>${escapeText(component.title || "")}</h3>
@@ -262,10 +323,11 @@
         if (component.type === "table") {
           const rows = Array.isArray(data) ? data : [data];
           const columns = Array.isArray(component.columns) ? component.columns : [];
-          if (!component.layout) card.classList.add("dashboard-component-full");
-          if (component.layout === "wide") card.classList.add("dashboard-component-wide");
-          if (component.layout === "full") card.classList.add("dashboard-component-full");
-          if (component.layout === "compact") card.classList.add("dashboard-component-compact");
+          const resolvedLayout = component.layout || "full";
+          card.dataset.layout = resolvedLayout;
+          if (resolvedLayout === "wide") card.classList.add("dashboard-component-wide");
+          if (resolvedLayout === "full") card.classList.add("dashboard-component-full");
+          if (resolvedLayout === "compact") card.classList.add("dashboard-component-compact");
           card.innerHTML = `
             <div class="dashboard-card-heading">
               <h3>${escapeText(component.title || "")}</h3>
@@ -276,7 +338,7 @@
           const thead = document.createElement("thead");
           const tbody = document.createElement("tbody");
           thead.innerHTML = `<tr>${columns.map(column =>
-            `<th>${escapeText(column.title || column.field)}</th>`
+            `<th>${escapeText(column.label || column.title || column.field)}</th>`
           ).join("")}</tr>`;
           tbody.innerHTML = rows.map(row =>
             `<tr>${columns.map(column =>
@@ -291,6 +353,9 @@
           tableInstances.push({ table, tbody, rows, columns });
         }
       });
+
+      balanceDashboardGrid(grid);
+      requestAnimationFrame(() => window.DashboardCharts.resize());
     }
   };
 })();

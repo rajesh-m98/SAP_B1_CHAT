@@ -19,10 +19,29 @@ HEADERS = {
 
 def _extract_rows(data) -> list[dict]:
     if isinstance(data, list):
-        return data
+        return [r for r in data if isinstance(r, dict)]
     if isinstance(data, dict):
-        return data.get("value") or data.get("data") or data.get("results") or []
+        for key in ("value", "data", "results"):
+            cand = data.get(key)
+            if isinstance(cand, list):
+                return [r for r in cand if isinstance(r, dict)]
+            if isinstance(cand, dict):
+                nested = _extract_rows(cand)
+                if nested:
+                    return nested
+        if any(str(k).lower().replace("_", "") in {"wsid", "chatid", "quesid", "questionid", "role", "context"} for k in data.keys()):
+            return [data]
     return []
+
+
+def _row_value(row: dict, *keys: str):
+    if not isinstance(row, dict):
+        return None
+    normalized_targets = {k.lower().replace("_", "") for k in keys}
+    for name, value in row.items():
+        if str(name).lower().replace("_", "") in normalized_targets:
+            return value
+    return None
 
 
 def get_next_ws_id(u_id: int) -> int:
@@ -96,7 +115,10 @@ def get_ws_conversation_history(u_id: int, ws_id: int, chat_id: int, n: int | No
         resp = requests.get(CONV_SELECT_URL, headers=HEADERS, params={"query": sql}, timeout=30)
         resp.raise_for_status()
         rows = _extract_rows(resp.json())
-        rows.sort(key=lambda r: (int(r.get("QUES_ID") or 0), 0 if str(r.get("ROLE", "")).lower() == "user" else 1))
+        rows.sort(key=lambda r: (
+            int(_row_value(r, "QUES_ID", "questionId", "questionID") or 0),
+            0 if str(_row_value(r, "ROLE") or "").lower() == "user" else 1,
+        ))
         return rows
     except Exception as e:
         print(f"get_ws_conversation_history error: {e}", flush=True)
@@ -108,10 +130,10 @@ def build_ws_context_messages(u_id: int, ws_id: int, chat_id: int, current_quest
     rows = get_ws_conversation_history(u_id=u_id, ws_id=ws_id, chat_id=chat_id, n=n)
     messages = []
     for row in rows:
-        role = str(row.get("ROLE") or "user").lower()
-        context = row.get("CONTEXT") or ""
-        if context.strip():
-            messages.append({"role": role, "content": context})
+        role = str(_row_value(row, "ROLE") or "user").lower()
+        context = _row_value(row, "CONTEXT") or ""
+        if str(context).strip():
+            messages.append({"role": role, "content": str(context)})
 
     messages.append({"role": "user", "content": f"CURRENT QUESTION (answer this request):\n{current_question}"})
     return messages
@@ -184,41 +206,38 @@ def get_user_workspaces_tree(u_id: int) -> list[dict]:
     resp.raise_for_status()
     rows = _extract_rows(resp.json())
 
-    def row_value(row: dict, key: str):
-        return next((value for name, value in row.items() if str(name).lower() == key.lower()), None)
-
     ws_map: dict[int, dict] = {}
     for row in rows:
-        ws_id = int(row_value(row, "WS_ID") or 0)
+        ws_id = int(_row_value(row, "WS_ID", "wsId") or 0)
         if not ws_id:
             continue
-        ws_name_value = row_value(row, "WS_NAME")
-        ws_name = ws_name_value or f"Project {ws_id}"
-        chat_id = int(row_value(row, "CHAT_ID") or 1)
-        row_chat_title = row_value(row, "CHAT_TITLE")
+        ws_name_value = _row_value(row, "WS_NAME", "wsName")
+        ws_name = str(ws_name_value).strip() if ws_name_value else f"Project {ws_id}"
+        chat_id = int(_row_value(row, "CHAT_ID", "chatId") or 1)
+        row_chat_title = _row_value(row, "CHAT_TITLE", "chatTitle")
 
         if ws_id not in ws_map:
             ws_map[ws_id] = {"ws_id": ws_id, "ws_name": ws_name, "chats": {}}
         elif ws_name_value:
-            ws_map[ws_id]["ws_name"] = str(ws_name_value).strip()
+            ws_map[ws_id]["ws_name"] = ws_name
 
         chats_dict = ws_map[ws_id]["chats"]
         if chat_id not in chats_dict:
             chats_dict[chat_id] = {
                 "chat_id": chat_id,
-                "chat_title": row_chat_title or f"Chat {chat_id}",
+                "chat_title": str(row_chat_title).strip() if row_chat_title else f"Chat {chat_id}",
                 "max_ques_id": 1,
                 "messages": [],
             }
         elif row_chat_title:
             chats_dict[chat_id]["chat_title"] = str(row_chat_title).strip()
 
-        q_id = int(row_value(row, "QUES_ID") or 1)
+        q_id = int(_row_value(row, "QUES_ID", "quesId", "questionId", "questionID") or 1)
         chats_dict[chat_id]["max_ques_id"] = max(chats_dict[chat_id]["max_ques_id"], q_id + 1)
-        query = row_value(row, "QUERY")
+        query = _row_value(row, "QUERY", "query", "sqlQuery")
         chats_dict[chat_id]["messages"].append({
-            "role": str(row_value(row, "ROLE") or "user").lower(),
-            "text": row_value(row, "CONTEXT") or "",
+            "role": str(_row_value(row, "ROLE", "role") or "user").lower(),
+            "text": _row_value(row, "CONTEXT", "context") or "",
             "sql": query if query and query != "N/A" else None,
         })
 
@@ -230,3 +249,47 @@ def get_user_workspaces_tree(u_id: int) -> list[dict]:
         }
         for ws in ws_map.values()
     ]
+
+
+def get_user_recent_chats(u_id: int) -> list[dict]:
+    """Loads recent normal chats for u_id from AI_CONVERSATIONS via GetLastDetails."""
+    conv_table = os.getenv("HANA_USER_CONVERSATION", "AI_CONVERSATIONS")
+    sql = (
+        f'SELECT "CHAT_ID", "CHAT_TITLE", "QUES_ID", "ROLE", "CONTEXT", "QUERY" '
+        f'FROM "{HANA_USER_SCHEMA}"."{conv_table}" '
+        f'WHERE "U_ID" = {int(u_id)} '
+        f'ORDER BY "CHAT_ID" DESC, "QUES_ID" ASC, CASE WHEN LOWER("ROLE") = \'user\' THEN 0 ELSE 1 END ASC'
+    )
+    resp = requests.get(CONV_SELECT_URL, headers=HEADERS, params={"query": sql}, timeout=30)
+    resp.raise_for_status()
+    rows = _extract_rows(resp.json())
+
+    chats_map: dict[int, dict] = {}
+    for row in rows:
+        chat_id = int(_row_value(row, "CHAT_ID", "chatId") or 0)
+        if not chat_id:
+            continue
+        title = _row_value(row, "CHAT_TITLE", "chatTitle")
+        q_id = int(_row_value(row, "QUES_ID", "quesId", "questionId", "questionID") or 1)
+        role = str(_row_value(row, "ROLE", "role") or "user").lower()
+        text = _row_value(row, "CONTEXT", "context") or ""
+        query = _row_value(row, "QUERY", "query")
+
+        if chat_id not in chats_map:
+            chats_map[chat_id] = {
+                "chat_id": chat_id,
+                "chat_title": str(title).strip() if title else f"Chat {chat_id}",
+                "max_ques_id": 1,
+                "messages": [],
+            }
+        elif title:
+            chats_map[chat_id]["chat_title"] = str(title).strip()
+
+        chats_map[chat_id]["max_ques_id"] = max(chats_map[chat_id]["max_ques_id"], q_id + 1)
+        chats_map[chat_id]["messages"].append({
+            "role": role,
+            "text": text,
+            "sql": query if query and query != "N/A" else None,
+        })
+
+    return list(chats_map.values())

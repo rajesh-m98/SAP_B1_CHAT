@@ -30,6 +30,14 @@ from workspace_manager import (
     build_ws_context_messages,
     insert_ws_conversation_turn,
     get_user_workspaces_tree,
+    get_user_recent_chats,
+)
+from workspace_meta import (
+    init_workspace_meta_db,
+    upsert_workspace_meta,
+    get_user_workspace_meta_map,
+    list_user_meta_workspace_ids,
+    list_user_categories,
 )
 
 from excel_exporter import router as excel_router
@@ -252,6 +260,26 @@ hana_session = requests.Session()
 #refresh_ram_dictionary()
 
 app = FastAPI()
+
+
+@app.middleware("http")
+async def disable_static_cache(request, call_next):
+    path = request.url.path
+    is_static_asset = path == "/" or path.endswith((".html", ".css", ".js"))
+    if is_static_asset:
+        request.scope["headers"] = [
+            (k, v)
+            for k, v in request.scope.get("headers", [])
+            if k.lower() not in (b"if-none-match", b"if-modified-since")
+        ]
+    response = await call_next(request)
+    if is_static_asset:
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
+
 app.include_router(auth_router)
 app.include_router(excel_router)
 app.include_router(pdf_router)
@@ -260,6 +288,7 @@ app.include_router(pdf_router)
 
 @app.on_event("startup")
 def startup_event():
+    init_workspace_meta_db()
     logger.info("Starting background RAM dictionary fetch...")
     thread = threading.Thread(target=refresh_ram_dictionary, daemon=True)
     thread.start()
@@ -283,6 +312,21 @@ class CreateDashboardRequest(BaseModel):
     ws_id: int
     dhb_name: str
     dhb_prompt: str
+
+
+class CreateWorkspaceRequest(BaseModel):
+    u_id: int
+    ws_name: str
+    category: str | None = "General"
+    description: str | None = ""
+
+
+class UpdateWorkspaceMetaRequest(BaseModel):
+    u_id: int
+    ws_id: int
+    ws_name: str
+    category: str | None = "General"
+    description: str | None = ""
 
 def generate_session_id(question: str) -> str:
     """Generates a simple session hash. The frontend can also send one."""
@@ -471,6 +515,15 @@ class ClearConversationRequest(BaseModel):
 def fetch_next_chat_id(u_id: int):
     return {"chat_id": get_next_chat_id(u_id)}
 
+
+@app.get("/api/v1/chats/{u_id}")
+def fetch_user_recent_chats(u_id: int):
+    try:
+        return {"chats": get_user_recent_chats(u_id)}
+    except Exception as exc:
+        logger.warning("Recent chats fetch failed for user %s: %s", u_id, exc)
+        return {"chats": []}
+
 @app.post("/api/v1/clear_conversation")
 def clear_conversation_history(request: ClearConversationRequest):
     """No-op for HANA persistence: history is preserved per U_ID and CHAT_ID."""
@@ -488,13 +541,97 @@ def fetch_next_ws_chat_id(u_id: int, ws_id: int):
     return {"chat_id": get_next_ws_chat_id(u_id, ws_id)}
 
 
+@app.post("/api/v1/ws/create")
+def create_workspace(request: CreateWorkspaceRequest):
+    if not request.ws_name.strip():
+        raise HTTPException(status_code=400, detail="Workspace name is required")
+    try:
+        u_id = int(request.u_id)
+        candidate_ids = [1]
+        try:
+            candidate_ids.append(get_next_ws_id(u_id))
+        except Exception as exc:
+            logger.warning("get_next_ws_id failed for user %s: %s", u_id, exc)
+        meta_ids = list_user_meta_workspace_ids(u_id)
+        try:
+            dhb_ids = list_dashboard_workspace_ids(u_id)
+        except Exception as exc:
+            logger.warning("list_dashboard_workspace_ids failed for user %s: %s", u_id, exc)
+            dhb_ids = []
+        if meta_ids:
+            candidate_ids.append(max(meta_ids) + 1)
+        if dhb_ids:
+            candidate_ids.append(max(dhb_ids) + 1)
+        next_ws_id = max(candidate_ids)
+
+        meta = upsert_workspace_meta(
+            u_id=u_id,
+            ws_id=next_ws_id,
+            ws_name=request.ws_name,
+            category=request.category,
+            description=request.description,
+        )
+        return {
+            "workspace": {
+                **meta,
+                "chats": [],
+                "chat_count": 0,
+                "dashboards": [],
+                "dashboard_count": 0,
+            }
+        }
+    except Exception as exc:
+        logger.error("Workspace creation failed for user %s: %s", request.u_id, exc)
+        raise HTTPException(status_code=500, detail="Could not create workspace")
+
+
+@app.patch("/api/v1/ws/meta")
+def update_workspace_meta(request: UpdateWorkspaceMetaRequest):
+    if not request.ws_name.strip():
+        raise HTTPException(status_code=400, detail="Workspace name is required")
+    try:
+        meta = upsert_workspace_meta(
+            u_id=int(request.u_id),
+            ws_id=int(request.ws_id),
+            ws_name=request.ws_name,
+            category=request.category,
+            description=request.description,
+        )
+        return {"workspace": meta}
+    except Exception as exc:
+        logger.error("Workspace update failed for user %s ws %s: %s", request.u_id, request.ws_id, exc)
+        raise HTTPException(status_code=500, detail="Could not update workspace")
+
+
 @app.get("/api/v1/ws/tree/{u_id}")
 def fetch_user_workspaces_tree(u_id: int):
     try:
-        workspaces = get_user_workspaces_tree(u_id)
-        workspace_by_id = {int(workspace["ws_id"]): workspace for workspace in workspaces}
+        try:
+            workspaces = get_user_workspaces_tree(u_id)
+        except Exception as exc:
+            logger.warning("get_user_workspaces_tree failed for user %s: %s", u_id, exc)
+            workspaces = []
 
-        for ws_id in list_dashboard_workspace_ids(u_id):
+        workspace_by_id = {int(workspace["ws_id"]): workspace for workspace in workspaces}
+        meta_map = get_user_workspace_meta_map(u_id)
+
+        for ws_id, meta in meta_map.items():
+            if ws_id not in workspace_by_id:
+                ws_obj = {
+                    "ws_id": ws_id,
+                    "ws_name": meta["ws_name"],
+                    "chats": [],
+                }
+                workspace_by_id[ws_id] = ws_obj
+                workspaces.append(ws_obj)
+
+        try:
+            dashboard_ws_ids = list_dashboard_workspace_ids(u_id)
+        except Exception as exc:
+            logger.warning("list_dashboard_workspace_ids failed for user %s: %s", u_id, exc)
+            dashboard_ws_ids = []
+
+        for ws_id in dashboard_ws_ids:
             workspace = workspace_by_id.get(ws_id)
             if workspace is None:
                 workspace = {
@@ -507,7 +644,23 @@ def fetch_user_workspaces_tree(u_id: int):
 
         for workspace in workspaces:
             ws_id = int(workspace["ws_id"])
-            dashboards = list_dashboards(u_id, ws_id)
+            meta = meta_map.get(ws_id)
+            if meta:
+                workspace["ws_name"] = meta["ws_name"]
+                workspace["category"] = meta["category"]
+                workspace["description"] = meta["description"]
+                workspace["updated_at"] = meta["updated_at"]
+            else:
+                workspace["category"] = workspace.get("category") or "General"
+                workspace["description"] = workspace.get("description") or ""
+                workspace["updated_at"] = workspace.get("updated_at") or ""
+
+            try:
+                dashboards = list_dashboards(u_id, ws_id)
+            except Exception as exc:
+                logger.warning("list_dashboards failed for user %s ws %s: %s", u_id, ws_id, exc)
+                dashboards = []
+
             chats = workspace.get("chats") or []
             workspace["chats"] = chats
             workspace["chat_count"] = len(chats)
@@ -515,16 +668,26 @@ def fetch_user_workspaces_tree(u_id: int):
             workspace["dashboard_count"] = len(dashboards)
 
         workspaces.sort(key=lambda workspace: int(workspace["ws_id"]))
-        return {"workspaces": workspaces}
+        return {
+            "workspaces": workspaces,
+            "categories": list_user_categories(u_id),
+        }
     except Exception as exc:
         logger.error("Workspace tree loading failed for user %s: %s", u_id, exc)
         raise HTTPException(status_code=500, detail="Could not load workspaces")
 
 
 def validate_workspace_owner(u_id: int, ws_id: int) -> None:
-    workspaces = get_user_workspaces_tree(u_id)
-    owned_ids = {int(workspace["ws_id"]) for workspace in workspaces}
-    owned_ids.update(list_dashboard_workspace_ids(u_id))
+    owned_ids = set(list_user_meta_workspace_ids(u_id))
+    try:
+        workspaces = get_user_workspaces_tree(u_id)
+        owned_ids.update(int(workspace["ws_id"]) for workspace in workspaces)
+    except Exception as exc:
+        logger.warning("validate_workspace_owner tree lookup warning for user %s: %s", u_id, exc)
+    try:
+        owned_ids.update(list_dashboard_workspace_ids(u_id))
+    except Exception as exc:
+        logger.warning("validate_workspace_owner dashboard lookup warning for user %s: %s", u_id, exc)
     if ws_id not in owned_ids:
         raise HTTPException(status_code=403, detail="Workspace does not belong to this user")
 
@@ -1117,7 +1280,6 @@ FORMATTING RULES (all answers)
                     print("-----------------------------------------\n")
 
                     # Save turns into conversation cache so future follow-up questions retain context
-                    current_ques_id = get_next_ques_id(request.u_id, request.chat_id)
                     question_text = request.question
                     question_text = question_text.translate(
                     str.maketrans("", "", "'’‘"))
@@ -1163,8 +1325,7 @@ FORMATTING RULES (all answers)
                     "type": "chunk",
                     "text": fallback_msg
                 }) + "\n"
-                current_ques_id = get_next_ques_id(request.u_id, request.chat_id)
-                print(f"SUMMARY: {clean_summary(full_final_resp)}")
+                print(f"SUMMARY: {clean_summary(fallback_msg)}")
                 print(f"QUERY: {insert_sql}")
                 # saved_title = insert_conversation_turn(
                 #         u_id=request.u_id,

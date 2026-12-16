@@ -11,8 +11,15 @@ import anthropic
 import requests
 from dotenv import load_dotenv
 
-from config import DB_API_KEY, FILE_SELECT_URL, WS_DHB_INSERT_URL
+from config import DB_API_KEY, FILE_SELECT_URL, CONV_SELECT_URL, WS_DHB_INSERT_URL
 from entity_cache import smart_spell_check
+from workspace_meta import (
+    save_dashboard_local,
+    list_dashboards_local,
+    list_dashboard_workspace_ids_local,
+    get_dashboard_local,
+    get_max_local_dhb_id,
+)
 
 load_dotenv()
 
@@ -105,14 +112,27 @@ def run_dashboard_select(sql: str, params: tuple | list | None = None) -> list[d
         for value, tail in zip(params, parts[1:]):
             sql += sql_lit(value) + tail
 
-    response = requests.get(
-        FILE_SELECT_URL,
-        headers={"QIKCHAT-API-KEY": DB_API_KEY, "Accept": "application/json"},
-        params={"query": sql},
-        timeout=60,
-    )
-    response.raise_for_status()
-    return _extract_rows(response.json())
+    last_exc = None
+    for endpoint_url in (FILE_SELECT_URL, CONV_SELECT_URL):
+        if not endpoint_url:
+            continue
+        try:
+            response = requests.get(
+                endpoint_url,
+                headers={"QIKCHAT-API-KEY": DB_API_KEY, "Accept": "application/json"},
+                params={"query": sql},
+                timeout=60,
+            )
+            response.raise_for_status()
+            rows = _extract_rows(response.json())
+            if rows:
+                return rows
+        except Exception as exc:
+            last_exc = exc
+            logger.warning("Dashboard select failed on %s: %s", endpoint_url, exc)
+    if last_exc is not None:
+        raise last_exc
+    return []
 
 
 def load_business_rules() -> str:
@@ -140,25 +160,33 @@ def validate_readonly_sql(sql: str) -> str:
 
 
 def get_next_dashboard_id(u_id: int, ws_id: int) -> int:
-    rows = run_dashboard_select(
-        f'SELECT COALESCE(MAX("DHB_ID"), 0) + 1 AS "NEXT_DHB_ID" '
-        f'FROM {_table_ref()} WHERE "WS_ID" = ? AND "USER_ID" = ?',
-        (ws_id, u_id),
-    )
-    if rows:
-        return int(rows[0].get("NEXT_DHB_ID") or 1)
-    return 1
+    hana_next = 1
+    try:
+        rows = run_dashboard_select(
+            f'SELECT COALESCE(MAX("DHB_ID"), 0) + 1 AS "NEXT_DHB_ID" '
+            f'FROM {_table_ref()} WHERE "WS_ID" = ? AND "USER_ID" = ?',
+            (ws_id, u_id),
+        )
+        if rows:
+            hana_next = int(rows[0].get("NEXT_DHB_ID") or 1)
+    except Exception as exc:
+        logger.warning("get_next_dashboard_id HANA query failed: %s", exc)
+    local_next = get_max_local_dhb_id(u_id, ws_id) + 1
+    return max(hana_next, local_next)
 
 
 def get_next_query_id(u_id: int, ws_id: int, dhb_id: int) -> int:
-    rows = run_dashboard_select(
-        f'SELECT COALESCE(MAX("QUERY_ID"), 0) + 1 AS "NEXT_QUERY_ID" '
-        f'FROM {_table_ref()} '
-        f'WHERE "WS_ID" = ? AND "USER_ID" = ? AND "DHB_ID" = ?',
-        (ws_id, u_id, dhb_id),
-    )
-    if rows:
-        return int(rows[0].get("NEXT_QUERY_ID") or 1)
+    try:
+        rows = run_dashboard_select(
+            f'SELECT COALESCE(MAX("QUERY_ID"), 0) + 1 AS "NEXT_QUERY_ID" '
+            f'FROM {_table_ref()} '
+            f'WHERE "WS_ID" = ? AND "USER_ID" = ? AND "DHB_ID" = ?',
+            (ws_id, u_id, dhb_id),
+        )
+        if rows:
+            return int(rows[0].get("NEXT_QUERY_ID") or 1)
+    except Exception as exc:
+        logger.warning("get_next_query_id HANA query failed: %s", exc)
     return 1
 
 
@@ -169,6 +197,11 @@ def insert_dashboard_rows(rows: list[dict]) -> None:
             json=row,
             headers=HEADERS,
             timeout=60,
+        )
+        logger.info(
+            "[InsertDashboardQuery] status=%s response=%s",
+            response.status_code,
+            (response.text or "")[:300],
         )
         response.raise_for_status()
         if response.text:
@@ -183,53 +216,78 @@ def insert_dashboard_rows(rows: list[dict]) -> None:
 
 
 def list_dashboards(u_id: int, ws_id: int) -> list[dict]:
-    rows = run_dashboard_select(
-        f'SELECT "DHB_ID", "DHB_NAME", "DHB_PROMPT", "DHB_STATUS" '
-        f'FROM {_table_ref()} '
-        f'WHERE "WS_ID" = ? AND "USER_ID" = ? '
-        f'GROUP BY "DHB_ID", "DHB_NAME", "DHB_PROMPT", "DHB_STATUS" '
-        f'ORDER BY "DHB_ID" DESC',
-        (ws_id, u_id),
-    )
-    return [
-        {
-            "dhbId": _row_int(row, "DHB_ID", "dhbId", "dhb_id"),
-            "dhbName": _row_get(row, "DHB_NAME", "dhbName", "dhb_name") or "",
-            "dhbPrompt": _row_get(row, "DHB_PROMPT", "dhbPrompt", "dhb_prompt") or "",
-            "dhbStatus": _row_get(row, "DHB_STATUS", "dhbStatus", "dhb_status") or "COMPLETED",
-        }
-        for row in rows
-    ]
+    seen: dict[int, dict] = {}
+    try:
+        rows = run_dashboard_select(
+            f'SELECT "DHB_ID", "DHB_NAME", "DHB_PROMPT", "DHB_STATUS" '
+            f'FROM {_table_ref()} '
+            f'WHERE "WS_ID" = ? AND "USER_ID" = ? '
+            f'ORDER BY "DHB_ID" DESC',
+            (ws_id, u_id),
+        )
+        for row in rows:
+            dhb_id = _row_int(row, "DHB_ID", "dhbId", "dhb_id")
+            if not dhb_id or dhb_id in seen:
+                continue
+            seen[dhb_id] = {
+                "dhbId": dhb_id,
+                "dhbName": _row_get(row, "DHB_NAME", "dhbName", "dhb_name") or "",
+                "dhbPrompt": _row_get(row, "DHB_PROMPT", "dhbPrompt", "dhb_prompt") or "",
+                "dhbStatus": _row_get(row, "DHB_STATUS", "dhbStatus", "dhb_status") or "COMPLETED",
+            }
+        if rows and not seen:
+            logger.warning("list_dashboards got %d row(s) with unparsed DHB_ID keys: %s", len(rows), list(rows[0].keys()))
+    except Exception as exc:
+        logger.warning("list_dashboards HANA query failed for u_id=%s ws_id=%s: %s", u_id, ws_id, exc)
+
+    for local_item in list_dashboards_local(u_id, ws_id):
+        if local_item["dhbId"] not in seen:
+            seen[local_item["dhbId"]] = local_item
+
+    result = sorted(seen.values(), key=lambda d: int(d["dhbId"]), reverse=True)
+    logger.info("list_dashboards(u_id=%s, ws_id=%s) -> %d dashboard(s)", u_id, ws_id, len(result))
+    return result
 
 
 def list_dashboard_workspace_ids(u_id: int) -> list[int]:
     """Returns workspace IDs that contain at least one dashboard row."""
-    rows = run_dashboard_select(
-        f'SELECT DISTINCT "WS_ID" '
-        f'FROM {_table_ref()} '
-        f'WHERE "USER_ID" = ? '
-        f'ORDER BY "WS_ID" ASC',
-        (u_id,),
-    )
-    workspace_ids = []
-    for row in rows:
-        value = _row_int(row, "WS_ID", "wsId", "ws_id", default=-1)
-        if value > 0:
-            workspace_ids.append(value)
-    return workspace_ids
+    workspace_ids = set(list_dashboard_workspace_ids_local(u_id))
+    try:
+        rows = run_dashboard_select(
+            f'SELECT DISTINCT "WS_ID" '
+            f'FROM {_table_ref()} '
+            f'WHERE "USER_ID" = ? '
+            f'ORDER BY "WS_ID" ASC',
+            (u_id,),
+        )
+        for row in rows:
+            value = _row_int(row, "WS_ID", "wsId", "ws_id", default=-1)
+            if value > 0:
+                workspace_ids.add(value)
+    except Exception as exc:
+        logger.warning("list_dashboard_workspace_ids HANA query failed for u_id=%s: %s", u_id, exc)
+    return sorted(workspace_ids)
 
 
 def get_dashboard(u_id: int, ws_id: int, dhb_id: int) -> dict:
-    rows = run_dashboard_select(
-        f'SELECT "DHB_ID", "DHB_NAME", "DHB_PROMPT", "DHB_STATUS", '
-        f'"QUERY_ID", "SQL_QUERY", "QUERY_ORDER", "DASHBOARD_JSON", '
-        f'"INPUT_TOKENS", "OUTPUT_TOKENS" '
-        f'FROM {_table_ref()} '
-        f'WHERE "WS_ID" = ? AND "USER_ID" = ? AND "DHB_ID" = ? '
-        f'ORDER BY "QUERY_ORDER" ASC',
-        (ws_id, u_id, dhb_id),
-    )
+    rows = []
+    try:
+        rows = run_dashboard_select(
+            f'SELECT "DHB_ID", "DHB_NAME", "DHB_PROMPT", "DHB_STATUS", '
+            f'"QUERY_ID", "SQL_QUERY", "QUERY_ORDER", "DASHBOARD_JSON", '
+            f'"INPUT_TOKENS", "OUTPUT_TOKENS" '
+            f'FROM {_table_ref()} '
+            f'WHERE "WS_ID" = ? AND "USER_ID" = ? AND "DHB_ID" = ? '
+            f'ORDER BY "QUERY_ORDER" ASC',
+            (ws_id, u_id, dhb_id),
+        )
+    except Exception as exc:
+        logger.warning("get_dashboard HANA query failed for u_id=%s ws_id=%s dhb_id=%s: %s", u_id, ws_id, dhb_id, exc)
+
     if not rows:
+        local_dhb = get_dashboard_local(u_id, ws_id, dhb_id)
+        if local_dhb is not None:
+            return local_dhb
         raise ValueError("Dashboard not found for this workspace and user")
 
     first = rows[0]
@@ -757,6 +815,22 @@ def create_dashboard(
     input_tokens = q1_in + q2_in
     output_tokens = q1_out + q2_out
 
+    save_dashboard_local(
+        u_id=u_id,
+        ws_id=ws_id,
+        dhb_id=dhb_id,
+        dhb_name=dhb_name,
+        dhb_prompt=prompt,
+        dhb_status="COMPLETED",
+        dashboard_json=dashboard_json,
+        queries=[
+            {"queryId": int(query_id), "sql": sql, "queryOrder": int(query_order)}
+            for query_id, sql, query_order in query_ids
+        ],
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+    )
+
     insert_rows = []
     for query_id, sql, query_order in query_ids:
         insert_rows.append({
@@ -773,7 +847,10 @@ def create_dashboard(
             "inputTokens": int(input_tokens),
             "outputTokens": int(output_tokens),
         })
-    insert_dashboard_rows(insert_rows)
+    try:
+        insert_dashboard_rows(insert_rows)
+    except Exception as exc:
+        logger.warning("HANA dashboard insert failed (saved locally in workspace_meta.db): %s", exc)
 
     return {
         "dhbId": dhb_id,
@@ -851,6 +928,18 @@ def refresh_dashboard(
     """Re-executes saved dashboard queries and saves the refreshed JSON additively."""
     dashboard = open_dashboard(u_id=u_id, ws_id=ws_id, dhb_id=dhb_id, executor=executor)
     refreshed_json = json.dumps(dashboard["dashboard"], ensure_ascii=False)
+    save_dashboard_local(
+        u_id=u_id,
+        ws_id=ws_id,
+        dhb_id=dhb_id,
+        dhb_name=dashboard["dhbName"],
+        dhb_prompt=dashboard["dhbPrompt"],
+        dhb_status=dashboard["dhbStatus"],
+        dashboard_json=refreshed_json,
+        queries=dashboard["queries"],
+        input_tokens=int(dashboard.get("inputTokens") or 0),
+        output_tokens=int(dashboard.get("outputTokens") or 0),
+    )
     insert_rows = []
     for query in dashboard["queries"]:
         insert_rows.append({
@@ -867,6 +956,9 @@ def refresh_dashboard(
             "inputTokens": int(dashboard.get("inputTokens") or 0),
             "outputTokens": int(dashboard.get("outputTokens") or 0),
         })
-    insert_dashboard_rows(insert_rows)
+    try:
+        insert_dashboard_rows(insert_rows)
+    except Exception as exc:
+        logger.warning("HANA dashboard refresh insert failed (saved locally in workspace_meta.db): %s", exc)
     dashboard["dashboardJson"] = refreshed_json
     return dashboard

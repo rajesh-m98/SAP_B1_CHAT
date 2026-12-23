@@ -1,6 +1,5 @@
 # SAP Business One – Business Rules for AI Assistant
 > These rules are authoritative. Follow them literally. Apply a rule ONLY when the user's question needs it.
-
 ---
 
 ## 1. JOIN MAP (Mandatory – No Other Paths Allowed)

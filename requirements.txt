@@ -11,3 +11,4 @@ reportlab
 plotly-express
 yake
 duckdb
+cryptography

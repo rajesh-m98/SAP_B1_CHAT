@@ -239,7 +239,7 @@
     el.detail.innerHTML = `<div class="dashboard-grid">${'<div class="dashboard-skeleton"></div>'.repeat(6)}</div>`;
     el.back.classList.remove("hidden");
     el.create.classList.add("hidden");
-    el.title.textContent = "Generating AI dashboard...";
+    el.title.textContent = "Generating dashboard...";
 
     try {
       const dashboard = await window.DashboardApi.create(

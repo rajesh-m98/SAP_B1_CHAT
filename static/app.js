@@ -540,7 +540,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (msg.pdfContent) appendPdfDownloadButton(bubble, msg.pdfContent);
 
-            if (msg.sql) {
+            if (msg.sql && wantsExcel(lastUserPrompt)) {
               const excelBox = document.createElement("div");
               const dlBtn = document.createElement("button");
               dlBtn.className = "excel-download-btn";
@@ -1531,7 +1531,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (msg.pdfContent) appendPdfDownloadButton(bubble, msg.pdfContent);
 
-        if (msg.sql) {
+        if (msg.sql && wantsExcel(lastWsUserPrompt)) {
           const excelBox = document.createElement("div");
           const dlBtn = document.createElement("button");
           dlBtn.className = "excel-download-btn";
@@ -2074,8 +2074,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- 8. Core Message Flow & Thinking Animation ---
   function wantsExcel(text) {
-    return /\b(excel|xlsx|sheet|spreadsheet)\b/i.test(text) ||
-      (/\b(export|download|report)\b/i.test(text) && !wantsPdf(text));
+    return /\b(excel|xlsx|sheet|spreadsheet)\b/i.test(text);
   }
 
   function wantsPdf(text) {
@@ -2327,8 +2326,7 @@ document.addEventListener("DOMContentLoaded", () => {
           followupsContainer.appendChild(wrap);
         }
 
-        const explicitlyWantsExcel = /\b(excel|xlsx|sheet|spreadsheet)\b/i.test(userPrompt);
-        if (capturedSql && wantsExcel(userPrompt) && (!capturedPdfContent || explicitlyWantsExcel)) {
+        if (capturedSql && wantsExcel(userPrompt)) {
           const dlBtn = document.createElement("button");
           dlBtn.className = "excel-download-btn";
           dlBtn.innerHTML = `<span>📥 Download Excel Report (.xlsx)</span>`;

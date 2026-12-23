@@ -1,14 +1,14 @@
 import sqlite3
 
  # Connect to your database
-conn = sqlite3.connect('copilot_cache.db')
+conn = sqlite3.connect('workspace_meta.db')
 cursor = conn.cursor()
 
  # Replace '1' with the actual ID of the row you want to delete
 row_id_to_delete = 8
 
 #cursor.execute("DELETE FROM Query_Cache WHERE id = ?", (row_id_to_delete,))
-cursor.execute("DELETE FROM Query_Cache")
+cursor.execute("DELETE FROM workspace_meta")
 
 #conn.commit()
 #conn.close()

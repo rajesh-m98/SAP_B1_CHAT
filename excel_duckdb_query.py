@@ -20,7 +20,7 @@ from config import DB_API_KEY, FILE_INSERT_URL, FILE_SELECT_URL
 router = APIRouter(prefix="/api", tags=["Project Files Excel AI"])
 
 BASE_STORAGE_DIR = Path(os.getenv("WORKSPACE_STORAGE_DIR", "./storage")).resolve()
-HANA_SCHEMA = os.getenv("HANA_SCHEMA_NAME", "")
+HANA_SCHEMA = os.getenv("PAI_AI")
 USER_TABLE_NAME = os.getenv("USER_TABLE_NAME", "AI_FILES_DETAILS")
 EXCEL_CLAUDE_MODEL = os.getenv("EXCEL_CLAUDE_MODEL", os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5"))
 
@@ -42,7 +42,7 @@ _hana_session = requests.Session()
 MINIMAL_EXCEL_SYSTEM_PROMPT = """You write read-only DuckDB SQL queries for user-uploaded Excel/CSV tables.
 
 Rules:
-1. Return ONLY one SELECT or WITH query. No markdown, no comments, no SQLite/HANA syntax.
+1. Return ONLY one SELECT or WITH query. No markdown, no com    ments, no SQLite/HANA syntax.
 2. Double-quote all table names and column names (e.g. SELECT "brand", SUM("sales") FROM "p1_f1__q1_sales").
 3. Use ILIKE for case-insensitive text filters.
 4. When joining or unioning multiple sheets or files in the same project, use each sheet's exact "duckdb_table_name" and column names from the provided schema.
@@ -56,9 +56,7 @@ FORBIDDEN_SQL = re.compile(
 )
 
 
-# ──────────────────────────────────────────────────────────────
-#  Pydantic Models (Exact Endpoint Parameters)
-# ──────────────────────────────────────────────────────────────
+
 class FileInsertRequest(BaseModel):
     userId: int
     projectId: int
@@ -76,6 +74,7 @@ class ExcelAskRequest(BaseModel):
     projectId: int
     question: str = Field(..., min_length=1)
     fileIds: list[int] | None = None
+
 
 
 # ──────────────────────────────────────────────────────────────

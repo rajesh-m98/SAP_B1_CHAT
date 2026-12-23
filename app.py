@@ -85,13 +85,12 @@ if not st.session_state.authenticated:
 
 
 # --- Excel Helpers ---
-EXPORT_KEYWORDS = r"\b(excel|xlsx|sheet|spreadsheet|export|download|report|generate|make|create|file)\b"
-#EXPORT_KEYWORDS = r"\b(excel|xlsx|sheet|spreadsheet|export|download|downloadable\s+file)\b"
+EXPORT_KEYWORDS = r"\b(excel|xlsx|sheet|spreadsheet)\b"
 FOLLOWUP_FILLERS = r"\b(excel|xlsx|sheet|spreadsheet|export|download|report|generate|get|make|create|file|previous)\b"
 
 
 def wants_excel(prompt: str) -> bool:
-    """Triggers Excel download if any export/generate keyword is present."""
+    """Triggers Excel download only when the prompt mentions Excel or a spreadsheet."""
     return bool(re.search(EXPORT_KEYWORDS, prompt, re.IGNORECASE))
 
 

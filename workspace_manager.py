@@ -105,7 +105,7 @@ def get_ws_conversation_history(u_id: int, ws_id: int, chat_id: int, n: int | No
         return []
 
     sql = (
-        f'SELECT "QUES_ID", "ROLE", "CONTEXT", "CHAT_TITLE", "QUERY" '
+        f'SELECT "WS_NAME" as "Workspace Name","QUES_ID", "ROLE", "CONTEXT", "CHAT_TITLE", "QUERY" '
         f'FROM "{HANA_USER_SCHEMA}"."{WS_CONV_TABLE}" '
         f'WHERE "U_ID" = {int(u_id)} AND "WS_ID" = {int(ws_id)} AND "CHAT_ID" = {int(chat_id)} '
         f'ORDER BY "QUES_ID" DESC, CASE WHEN LOWER("ROLE") = \'assistant\' THEN 1 ELSE 2 END ASC '

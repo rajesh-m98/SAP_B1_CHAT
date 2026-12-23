@@ -292,11 +292,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.showAppToast = showAppToast;
 
-  // --- Helper: Live AI Avatar Node ---
+  // --- Helper: Live AI Avatar & UI Icons ---
+  const UI_ICONS = {
+    chat: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`,
+    trash: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`,
+    folder: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>`,
+    folderOpen: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v2"></path><path d="M2 10h20"></path></svg>`,
+    chart: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`,
+    download: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`,
+    pdf: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`,
+    user: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`
+  };
+
   function createAssistantAvatar(isLive = false) {
     const avatar = document.createElement("div");
     avatar.className = `chat-avatar${isLive ? " is-live" : ""}`;
-    avatar.innerHTML = `<div class="ai-orb-mini" aria-hidden="true"></div>`;
+    avatar.innerHTML = `<img src="assets/triangle-mark.svg" alt="" class="ai-triangle-avatar" aria-hidden="true" />`;
     return avatar;
   }
 
@@ -415,13 +426,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       item.innerHTML = `
         <div class="conv-item-left">
-          <span class="conv-item-icon">💬</span>
+          <span class="conv-item-icon">${UI_ICONS.chat}</span>
           <div class="conv-item-text">
             <span class="conv-item-title" title="${escapeHtml(conv.title)}">${escapeHtml(conv.title)}</span>
             <span class="conv-item-time">${escapeHtml(conv.timeStr || "")}</span>
           </div>
         </div>
-        <button class="delete-conv-btn" title="Delete conversation" data-id="${conv.id}">🗑️</button>
+        <button class="delete-conv-btn" title="Delete conversation" data-id="${conv.id}">${UI_ICONS.trash}</button>
       `;
 
       item.addEventListener("click", (e) => {
@@ -544,7 +555,7 @@ document.addEventListener("DOMContentLoaded", () => {
               const excelBox = document.createElement("div");
               const dlBtn = document.createElement("button");
               dlBtn.className = "excel-download-btn";
-              dlBtn.innerHTML = `<span>📥 Download Excel Report (.xlsx)</span>`;
+              dlBtn.innerHTML = `${UI_ICONS.download}<span>Download Excel Report (.xlsx)</span>`;
               dlBtn.onclick = () => downloadExcel(msg.sql);
               excelBox.appendChild(dlBtn);
               bubble.appendChild(excelBox);
@@ -816,10 +827,10 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <button type="button" class="workspace-card-edit-btn" title="Edit workspace name or category">✎</button>
           </div>
-          <p class="workspace-card-description">${escapeHtml(ws.description || "Organized SAP B1 analytics, conversations, and live dashboards.")}</p>
+          <p class="workspace-card-description">${escapeHtml(ws.description || "Organized NEXATIV AI analytics, conversations, and live dashboards.")}</p>
           <div class="workspace-card-pills">
-            <span class="workspace-pill">💬 ${matchingChats.length} Chat${matchingChats.length === 1 ? "" : "s"}</span>
-            <span class="workspace-pill">📊 ${matchingDashboards.length} Dashboard${matchingDashboards.length === 1 ? "" : "s"}</span>
+            <span class="workspace-pill">${UI_ICONS.chat} ${matchingChats.length} Chat${matchingChats.length === 1 ? "" : "s"}</span>
+            <span class="workspace-pill">${UI_ICONS.chart} ${matchingDashboards.length} Dashboard${matchingDashboards.length === 1 ? "" : "s"}</span>
           </div>
         </div>
         <div class="workspace-card-actions">
@@ -1252,7 +1263,7 @@ document.addEventListener("DOMContentLoaded", () => {
       header.className = `workspace-dropdown-header ${isWsActive ? "active" : ""}`;
       header.setAttribute("aria-expanded", isExpanded ? "true" : "false");
       header.innerHTML = `
-        <span class="workspace-folder-icon" aria-hidden="true">${isExpanded ? "📂" : "📁"}</span>
+        <span class="workspace-folder-icon" aria-hidden="true">${isExpanded ? UI_ICONS.folderOpen : UI_ICONS.folder}</span>
         <span class="conv-item-title" title="${escapeHtml(ws.ws_name)}">${escapeHtml(ws.ws_name)}</span>
         <span class="workspace-cat-tag">${escapeHtml(ws.category || "General")}</span>
         <span class="workspace-dropdown-chevron">${isExpanded ? "▾" : "▸"}</span>
@@ -1318,7 +1329,7 @@ document.addEventListener("DOMContentLoaded", () => {
               const chatRow = document.createElement("button");
               chatRow.type = "button";
               chatRow.className = `workspace-section-item ${isWsActive && currentChatId === c.chat_id ? "active" : ""}`;
-              chatRow.innerHTML = '<span aria-hidden="true">💬</span><span class="workspace-item-title"></span>';
+              chatRow.innerHTML = `<span class="ws-row-icon" aria-hidden="true">${UI_ICONS.chat}</span><span class="workspace-item-title"></span>`;
               chatRow.querySelector(".workspace-item-title").textContent = c.chat_title || `Chat ${c.chat_id}`;
               chatRow.addEventListener("click", () => openWorkspaceChat(ws, c));
               chatList.appendChild(chatRow);
@@ -1383,7 +1394,7 @@ document.addEventListener("DOMContentLoaded", () => {
               const dashboardRow = document.createElement("button");
               dashboardRow.type = "button";
               dashboardRow.className = `workspace-section-item ${window.activeDashboardId === dashboard.dhbId ? "active" : ""}`;
-              dashboardRow.innerHTML = '<span aria-hidden="true">📊</span><span class="workspace-item-title"></span>';
+              dashboardRow.innerHTML = `<span class="ws-row-icon" aria-hidden="true">${UI_ICONS.chart}</span><span class="workspace-item-title"></span>`;
               dashboardRow.querySelector(".workspace-item-title").textContent = dashboard.dhbName || `Dashboard ${dashboard.dhbId}`;
               dashboardRow.addEventListener("click", () => {
                 currentWsId = Number(ws.ws_id);
@@ -1729,6 +1740,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function showApp() {
     loginScreen.classList.add("hidden");
     appScreen.classList.remove("hidden");
+    document.documentElement.classList.remove("has-session");
     if (sidebarUserName && currentUsername) {
       sidebarUserName.textContent = currentUsername.charAt(0).toUpperCase() + currentUsername.slice(1);
     }
@@ -1775,6 +1787,7 @@ document.addEventListener("DOMContentLoaded", () => {
     currentChatTitle = null;
     appScreen.classList.add("hidden");
     loginScreen.classList.remove("hidden");
+    document.documentElement.classList.remove("has-session");
     passwordInput.value = "";
     loginError.classList.add("hidden");
     if (conversationsList) conversationsList.innerHTML = "";
@@ -2088,7 +2101,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "pdf-download-btn";
-    button.textContent = "📑 Download PDF Report (.pdf)";
+    button.innerHTML = `${UI_ICONS.pdf}<span>Download PDF Report (.pdf)</span>`;
     button.addEventListener("click", () => downloadPdf(content));
     container.appendChild(button);
   }
@@ -2100,7 +2113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     row.className = "chat-row user";
     row.innerHTML = `
       <div class="chat-bubble">${escapeHtml(text)}</div>
-      <div class="chat-avatar">👤</div>
+      <div class="chat-avatar">${UI_ICONS.user}</div>
     `;
     messagesList.appendChild(row);
     scrollToBottom();
@@ -2123,9 +2136,9 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="thinking-spinner">
             <span class="thinking-sparkle">✦</span>
           </div>
-          <span class="thinking-label">Thinking & querying SAP HANA...</span>
+          <span class="thinking-label">NEXATIV AI is querying SAP HANA...</span>
         </div>
-        <div class="thinking-step" id="thinking_step_${msgId}">🧠 Analyzing business intent & rules...</div>
+        <div class="thinking-step" id="thinking_step_${msgId}">Analyzing business intent &amp; rules...</div>
         <div class="thinking-shimmer-bar"></div>
       </div>
     `;
@@ -2135,10 +2148,10 @@ document.addEventListener("DOMContentLoaded", () => {
     scrollToBottom();
 
     const thinkingSteps = [
-      "🧠 Analyzing business intent & rules...",
-      "🔍 Checking SAP HANA table joins & UDFs...",
-      "⚡ Querying real-time enterprise database...",
-      "📊 Synthesizing insights..."
+      "Analyzing business intent & rules...",
+      "Checking SAP HANA table joins & UDFs...",
+      "Querying real-time enterprise database...",
+      "Synthesizing executive insights..."
     ];
     let stepIndex = 0;
     const stepEl = document.getElementById(`thinking_step_${msgId}`);

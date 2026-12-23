@@ -18,7 +18,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=7.8" />
+  <link rel="stylesheet" href="style.css?v=8.0" />
+  <script>
+    try {
+      if (
+        sessionStorage.getItem("sap_user") &&
+        Number(sessionStorage.getItem("sap_u_id")) &&
+        Number(sessionStorage.getItem("sap_chat_id"))
+      ) {
+        document.documentElement.classList.add("has-session");
+      }
+    } catch (_e) {}
+  </script>
 
   <!-- Plotly JS CDN for interactive charts -->
   <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -444,9 +455,9 @@
           </div>
           <form id="dashboard-modal-form">
             <div class="modal-preset-chips" id="dhb-preset-chips">
-              <button type="button" class="modal-preset-chip" data-name="Sales Executive Pulse" data-prompt="Analyze YTD sales, gross profit, top 5 brands, and monthly sales trend">⚡ Sales Pulse</button>
-              <button type="button" class="modal-preset-chip" data-name="Inventory &amp; Stock Audit" data-prompt="Show current stock quantity, stock value by warehouse, and top 10 stocked items">📦 Stock Audit</button>
-              <button type="button" class="modal-preset-chip" data-name="Customer Revenue Mix" data-prompt="Analyze top 10 customers by net sales, category split, and monthly revenue trend">👥 Customer Mix</button>
+              <button type="button" class="modal-preset-chip" data-name="Sales Executive Pulse" data-prompt="Analyze YTD sales, gross profit, top 5 brands, and monthly sales trend">Sales Pulse</button>
+              <button type="button" class="modal-preset-chip" data-name="Inventory &amp; Stock Audit" data-prompt="Show current stock quantity, stock value by warehouse, and top 10 stocked items">Stock Audit</button>
+              <button type="button" class="modal-preset-chip" data-name="Customer Revenue Mix" data-prompt="Analyze top 10 customers by net sales, category split, and monthly revenue trend">Customer Mix</button>
             </div>
             <div class="dashboard-create-grid">
               <div class="form-group">
@@ -465,7 +476,7 @@
             <div id="dhb-modal-error" class="login-error-alert hidden"></div>
             <div class="ai-modal-actions">
               <button type="button" id="dhb-modal-cancel" class="dashboard-secondary-btn">Cancel</button>
-              <button type="submit" id="dhb-modal-submit" class="dashboard-primary-btn">✦ Generate Dashboard</button>
+              <button type="submit" id="dhb-modal-submit" class="dashboard-primary-btn">Generate Dashboard</button>
             </div>
           </form>
         </section>
@@ -564,10 +575,10 @@
     </div>
   </div>
 
-  <script defer src="dashboard_api.js?v=7.0"></script>
-  <script defer src="dashboard_charts.js?v=7.0"></script>
-  <script defer src="dashboard.js?v=7.0"></script>
-  <script defer src="dashboard_manager.js?v=7.0"></script>
-  <script defer src="app.js?v=7.0"></script>
+  <script defer src="dashboard_api.js?v=7.9"></script>
+  <script defer src="dashboard_charts.js?v=7.9"></script>
+  <script defer src="dashboard.js?v=7.9"></script>
+  <script defer src="dashboard_manager.js?v=7.9"></script>
+  <script defer src="app.js?v=8.0"></script>
 </body>
 </html>

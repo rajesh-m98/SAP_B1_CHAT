@@ -28,9 +28,9 @@ from reportlab.platypus import (
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-TABLE_HEADER = colors.HexColor("#1F4E78")
-TABLE_ROW_ALT = colors.HexColor("#F2F6FA")
-TEXT_COLOR = colors.HexColor("#243447")
+TABLE_HEADER = colors.HexColor("#3A5FB0")
+TABLE_ROW_ALT = colors.HexColor("#F2F7FC")
+TEXT_COLOR = colors.HexColor("#10151B")
 _FONT_NAMES = None
 
 
@@ -321,7 +321,7 @@ def _draw_page_number(canvas, document):
     canvas.saveState()
     canvas.setFont("Helvetica", 8)
     canvas.setFillColor(colors.HexColor("#64748B"))
-    canvas.drawString(18 * mm, 11 * mm, "SAP Business One Report")
+    canvas.drawString(18 * mm, 11 * mm, "NEXATIV AI Report • A Product by Techative")
     canvas.drawRightString(A4[0] - 18 * mm, 11 * mm, f"Page {document.page}")
     canvas.restoreState()
 
@@ -338,8 +338,8 @@ def build_pdf_bytes(content: str) -> io.BytesIO:
         rightMargin=18 * mm,
         topMargin=18 * mm,
         bottomMargin=20 * mm,
-        title="SAP Business One Report",
-        author="SAP Business One Copilot",
+        title="NEXATIV AI Business Intelligence Report",
+        author="NEXATIV AI — A Product by Techative",
     )
     story = _markdown_story(content.strip(), document.width)
     document.build(story, onFirstPage=_draw_page_number, onLaterPages=_draw_page_number)
@@ -351,7 +351,7 @@ def _safe_filename(filename: str | None) -> str:
     safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", (filename or "").strip())
     safe_name = safe_name.strip("._-")
     if not safe_name:
-        safe_name = f"Chat_Bot_Report_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        safe_name = f"NEXATIV_AI_Report_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
     if not safe_name.lower().endswith(".pdf"):
         safe_name += ".pdf"
     return safe_name

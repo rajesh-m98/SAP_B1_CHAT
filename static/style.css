@@ -114,6 +114,14 @@ input, textarea, select {
   display: none !important;
 }
 
+html.has-session #login-screen {
+  display: none !important;
+}
+
+html.has-session #app-screen.hidden {
+  display: flex !important;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -1089,9 +1097,27 @@ input:-webkit-autofill:focus {
   box-shadow: 0 4px 12px rgba(59, 143, 214, 0.10);
 }
 
-.workspace-folder-icon {
+.workspace-folder-icon,
+.ws-row-icon,
+.conv-item-icon,
+.delete-conv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  font-size: 13px;
+}
+
+.workspace-folder-icon {
+  color: var(--glass-mid);
+}
+
+.ws-row-icon {
+  color: var(--muted);
+}
+
+.workspace-section-item.active .ws-row-icon,
+.workspace-section-item:hover .ws-row-icon {
+  color: var(--glass-base);
 }
 
 .workspace-cat-tag {
@@ -1293,9 +1319,8 @@ input:-webkit-autofill:focus {
 }
 
 .conv-item-icon {
-  font-size: 12px;
-  flex-shrink: 0;
-  opacity: 0.8;
+  color: var(--glass-mid);
+  opacity: 0.85;
 }
 
 .conv-item-text {
@@ -1865,6 +1890,7 @@ input:-webkit-autofill:focus {
   align-items: center;
   justify-content: center;
   font-size: 13px;
+  color: var(--glass-base);
   flex-shrink: 0;
   margin-top: 2px;
   background: #FFFFFF;
@@ -1873,26 +1899,24 @@ input:-webkit-autofill:focus {
 }
 
 .chat-row.assistant .chat-avatar {
-  background: linear-gradient(135deg, rgba(94, 208, 245, 0.18), rgba(240, 164, 108, 0.14));
-  border: 1px solid rgba(59, 143, 214, 0.25);
+  background: linear-gradient(135deg, rgba(94, 208, 245, 0.16), rgba(240, 164, 108, 0.12));
+  border: 1px solid rgba(59, 143, 214, 0.24);
 }
 
-.ai-orb-mini {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #3FBDEB 0%, #3B8FD6 55%, #F0A46C 100%);
-  box-shadow: 0 0 10px rgba(63, 189, 235, 0.55);
-  animation: orbBreathe 2.4s ease-in-out infinite;
+.ai-triangle-avatar {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
 }
 
-.chat-avatar.is-live .ai-orb-mini {
+.chat-avatar.is-live .ai-triangle-avatar {
   animation: orbLivePulse 0.9s ease-in-out infinite;
 }
 
 @keyframes orbLivePulse {
-  0%, 100% { transform: scale(0.92); box-shadow: 0 0 8px rgba(63, 189, 235, 0.6); }
-  50% { transform: scale(1.24); box-shadow: 0 0 16px rgba(240, 164, 108, 0.75); }
+  0%, 100% { transform: scale(0.94); filter: drop-shadow(0 0 4px rgba(63, 189, 235, 0.45)); }
+  50% { transform: scale(1.16); filter: drop-shadow(0 0 10px rgba(240, 164, 108, 0.7)); }
 }
 
 .chat-bubble {
@@ -2438,11 +2462,14 @@ input:-webkit-autofill:focus {
 }
 
 .workspace-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
   background: var(--surface-soft);
   color: var(--secondary-text);
-  padding: 3px 8px;
+  padding: 3px 9px;
   font-size: 10.5px;
   font-weight: 700;
 }
@@ -2607,7 +2634,13 @@ input:-webkit-autofill:focus {
 
 .dashboard-card-icon {
   grid-row: 1 / span 2;
-  font-size: 21px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--primary-tint);
+  color: var(--glass-mid);
+  display: grid;
+  place-items: center;
 }
 
 .dashboard-card-name {

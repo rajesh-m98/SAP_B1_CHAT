@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" fill="none">
+  <defs>
+    <radialGradient id="haloBg" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#7FD6F7" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#3FBDEB" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#3FBDEB" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="glassBody" x1="22" y1="18" x2="90" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5ED0F5" />
+      <stop offset="50%" stop-color="#3B8FD6" />
+      <stop offset="100%" stop-color="#3A5FB0" />
+    </linearGradient>
+    <linearGradient id="goldEdge" x1="98" y1="18" x2="60" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0A46C" />
+      <stop offset="70%" stop-color="#F0A46C" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#4373BF" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="52" r="50" fill="url(#haloBg)" />
+  <polygon points="20,20 100,20 60,94" fill="url(#glassBody)" />
+  <polygon points="20,20 62,20 60,94" fill="#FFFFFF" fill-opacity="0.14" />
+  <path d="M100 20 L60 94 L57.5 89 L93.5 20 Z" fill="url(#goldEdge)" />
+  <line x1="21" y1="20.75" x2="99" y2="20.75" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="1.8" stroke-linecap="round" />
+</svg>

@@ -6,14 +6,19 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>SAP CHAT BOT • Retail &amp; Enterprise Intelligence</title>
-  
+  <meta name="theme-color" content="#F2F5F7" />
+  <title>NEXATIV AI • Enterprise Business Intelligence</title>
+
+  <!-- Tab Icon (Downward Glass Triangle Mark) -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=7.0" />
+  <link rel="shortcut icon" type="image/svg+xml" href="assets/favicon.svg?v=7.0" />
+
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  
-  <link rel="stylesheet" href="style.css?v=6.5" />
+
+  <link rel="stylesheet" href="style.css?v=7.8" />
 
   <!-- Plotly JS CDN for interactive charts -->
   <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -24,16 +29,38 @@
 </head>
 <body>
 
-  <!-- ==================== 1. E-COMMERCE LANDING & LOGIN SCREEN ==================== -->
+  <!-- ==================== 1. NEXATIV AI LOGIN SCREEN ==================== -->
   <div id="login-screen" class="login-viewport">
-    <div class="bg-3d-grid" aria-hidden="true"></div>
-    <div class="bg-3d-cubes" aria-hidden="true">
-      <div class="css-cube c1"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="css-cube c2"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="css-cube c3"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="css-cube c4"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="css-cube c5"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    </div>
+    <!-- Subtle Dotted Matrix + Curved Light Arcs + Cyan/Blue/Gold Ambient Glow -->
+    <div class="login-dot-matrix" aria-hidden="true"></div>
+    <svg class="login-bg-arcs" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="arcCyan" x1="0" y1="0" x2="1440" y2="900" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#5ED0F5" stop-opacity="0.48" />
+          <stop offset="55%" stop-color="#3B8FD6" stop-opacity="0.30" />
+          <stop offset="100%" stop-color="#F0A46C" stop-opacity="0.28" />
+        </linearGradient>
+        <linearGradient id="arcBeam" x1="640" y1="-40" x2="1320" y2="820" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#7FD6F7" stop-opacity="0.38" />
+          <stop offset="48%" stop-color="#3FBDEB" stop-opacity="0.20" />
+          <stop offset="100%" stop-color="#3B8FD6" stop-opacity="0.04" />
+        </linearGradient>
+        <linearGradient id="arcWaveSoft" x1="420" y1="120" x2="1440" y2="760" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+          <stop offset="55%" stop-color="#7FD6F7" stop-opacity="0.25" />
+          <stop offset="100%" stop-color="#3B8FD6" stop-opacity="0.10" />
+        </linearGradient>
+      </defs>
+      <!-- Sweeping Ice-Blue Glass Ribbons -->
+      <path d="M520 -60 C720 210, 960 320, 1500 220 L1500 -60 Z" fill="url(#arcBeam)" />
+      <path d="M840 -40 C930 290, 1140 480, 1500 620 L1500 -40 Z" fill="url(#arcWaveSoft)" />
+      <path d="M-80 690 C280 570, 650 615, 1080 880 L-80 940 Z" fill="url(#arcWaveSoft)" opacity="0.55" />
+      <!-- Precision Curved Lines -->
+      <path d="M-80 760 C240 620, 560 660, 880 860" stroke="url(#arcCyan)" stroke-width="1.6" />
+      <path d="M-80 800 C260 660, 590 705, 920 905" stroke="url(#arcCyan)" stroke-width="1.1" stroke-opacity="0.7" />
+      <path d="M540 -40 C700 220, 940 310, 1480 280" stroke="#3FBDEB" stroke-opacity="0.34" stroke-width="1.4" />
+      <path d="M670 -40 C820 185, 1030 250, 1480 215" stroke="#F0A46C" stroke-opacity="0.26" stroke-width="1.1" />
+    </svg>
     <canvas id="login-3d-canvas" class="login-3d-canvas" aria-hidden="true"></canvas>
     <div class="login-ambient-orbs" aria-hidden="true">
       <div class="ambient-orb orb-1"></div>
@@ -44,95 +71,61 @@
     <!-- Top Navigation Bar -->
     <header class="login-topbar">
       <div class="login-brand-lockup">
-        <div class="login-brand-mark">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <span class="login-brand-name">SAP CHAT BOT</span>
+        <img src="assets/nexativ-ai-logo.png" alt="NEXATIV AI — A Product by Techative" class="login-brand-logo" />
       </div>
       <div class="topbar-meta-group">
         <div class="system-status">
           <span class="status-dot"></span>
-          <span>SAP HANA Gateway • Live</span>
-        </div>
-        <div class="system-badge">
-          <span class="badge-pulse"></span>
-          <span>RETAIL AI SUITE</span>
+          <span>SAP HANA Live Gateway</span>
+          <span class="status-online-pill">Online</span>
         </div>
       </div>
     </header>
 
-    <!-- Split E-Commerce Landing Hero + Compact 3D Sign-In Card -->
+    <!-- Split Hero Showcase + Glass Sign-In Card -->
     <main class="login-landing-grid">
       <!-- Left Showcase Column -->
-      <section class="landing-showcase" aria-label="Platform highlights">
-        <span class="landing-eyebrow">
-          <span class="eyebrow-dot"></span>
-          Live SAP Business One Copilot
-        </span>
+      <section class="landing-showcase" aria-label="NEXATIV AI Overview">
         <h1 class="landing-headline">
-          Turn store &amp; warehouse data into
-          <span class="headline-highlight">instant decisions.</span>
+          Ask. <span class="headline-highlight">Then decide.</span>
         </h1>
         <p class="landing-subcopy">
-          Query live sales, brand margins, stock across branches, and vendor ledgers in plain English — with automated charts, Excel &amp; PDF exports, and category-wise dashboards.
+          Clear answers from your own business data.
         </p>
+        <div class="landing-accent-bar" aria-hidden="true"></div>
 
-        <!-- Floating Animated E-Commerce / ERP Motion Cards -->
-        <div class="landing-motion-deck" aria-hidden="true">
-          <div class="motion-metric-card card-sales">
-            <div class="mmc-top">
-              <span class="mmc-badge emerald">Live Revenue</span>
-              <span class="mmc-trend">▲ +18.4%</span>
-            </div>
-            <div class="mmc-value">₹42.8 L</div>
-            <div class="mmc-spark">
-              <span></span><span></span><span></span><span></span><span></span><span></span>
-            </div>
-          </div>
-
-          <div class="motion-metric-card card-stock">
-            <div class="mmc-top">
-              <span class="mmc-badge amber">Inventory Sync</span>
-              <span class="mmc-live-tag">● Real-time</span>
-            </div>
-            <div class="mmc-value">14 Branches</div>
-            <div class="mmc-sub">Zero stockout alerts active</div>
-          </div>
-
-          <div class="motion-metric-card card-ai">
-            <div class="mmc-ai-dot">✦</div>
-            <div>
-              <div class="mmc-ai-title">AI Insight Ready</div>
-              <div class="mmc-sub">Excel &amp; PDF reports in seconds</div>
-            </div>
+        <!-- Premium AI & Business Intelligence Visual Composition -->
+        <div class="nexativ-bi-stage" aria-hidden="true">
+          <div class="bi-artwork-frame">
+            <img src="assets/nexativ-ai-pc.png?v=7.6" alt="" class="bi-artwork-img" />
           </div>
         </div>
       </section>
 
-      <!-- Right Compact 3D Sign-In Card -->
+      <!-- Centered Floating Triangle Emblem Between Left & Right Content -->
+      <div class="bi-triangle-emblem" aria-hidden="true">
+        <div class="bi-halo-ring r1"></div>
+        <div class="bi-halo-ring r2"></div>
+        <img src="assets/triangle-mark.svg" alt="" class="bi-triangle-svg" />
+      </div>
+
+      <!-- Right Glass Sign-In Card -->
       <div class="login-card-wrapper">
         <div class="login-card-3d-stage" id="login-3d-stage">
           <div class="login-card" id="login-card">
             <div class="card-hologram-border" aria-hidden="true"></div>
             <div class="card-spotlight" aria-hidden="true"></div>
 
+            <div class="login-card-top-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </div>
+
             <div class="card-brand-header">
-              <div class="brand-halo ai-core-3d">
-                <div class="ai-core-ring ring-1"></div>
-                <div class="ai-core-ring ring-2"></div>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-              <span class="brand-pill">WORKSPACE SIGN IN</span>
-              <h2 class="card-title">Welcome back</h2>
-              <p class="card-subtitle">Sign in to access your SAP B1 chats &amp; dashboards</p>
+              <h2 class="card-title">Sign in</h2>
+              <p class="card-subtitle">Sign in to your NEXATIV AI workspace</p>
             </div>
 
             <form id="login-form">
@@ -141,7 +134,12 @@
               <div class="form-group">
                 <label for="username">Username</label>
                 <div class="input-container">
-                  <span class="input-icon">👤</span>
+                  <span class="input-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                  </span>
                   <input type="text" id="username" placeholder="e.g. manager" required autocomplete="username" />
                 </div>
               </div>
@@ -149,22 +147,33 @@
               <div class="form-group">
                 <label for="password">Password</label>
                 <div class="input-container">
-                  <span class="input-icon">🔒</span>
+                  <span class="input-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                  </span>
                   <input type="password" id="password" placeholder="••••••••••••" required autocomplete="current-password" />
-                  <button type="button" id="toggle-password" class="eye-toggle-btn" title="Show/Hide password">👁️</button>
+                  <button type="button" id="toggle-password" class="eye-toggle-btn" title="Show/Hide password" aria-label="Show or hide password">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </button>
                 </div>
               </div>
 
               <button type="submit" id="login-btn" class="primary-btn">
-                <span>Sign In to Workspace</span>
+                <span>Start Asking</span>
                 <span class="btn-arrow">→</span>
               </button>
             </form>
 
+            <div class="login-card-divider"><span>or</span></div>
+
             <footer class="card-security-footer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
               </svg>
               <span>Secured by SAP HANA Enterprise Gateway</span>
             </footer>
@@ -174,39 +183,55 @@
       </div>
     </main>
 
+    <!-- Bottom Feature & Copyright Strip -->
+    <footer class="login-bottom-bar">
+      <div class="login-trust-items">
+        <span class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          Instant Answers
+        </span>
+        <span class="trust-sep">|</span>
+        <span class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          Real-Time SAP HANA Insights
+        </span>
+        <span class="trust-sep">|</span>
+        <span class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          Secure &amp; Reliable
+        </span>
+      </div>
+      <div class="login-copyright">© 2026 Techative Solutions. All rights reserved.</div>
+    </footer>
+
   </div>
 
   <!-- ==================== 2. CHAT APP SCREEN ==================== -->
   <div id="app-screen" class="app-layout hidden">
-    <div class="bg-3d-grid app-bg-grid" aria-hidden="true"></div>
+    <div class="app-ambient-backdrop" aria-hidden="true"></div>
     <canvas id="app-ambient-canvas" class="app-ambient-canvas" aria-hidden="true"></canvas>
 
     <!-- Left Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <div class="sidebar-brand">
-          <div class="sidebar-brand-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <div class="sidebar-brand-copy">
-            <div class="sidebar-title">SAP CHAT BOT</div>
-            <div class="sidebar-caption">Retail AI Copilot</div>
-          </div>
+          <img src="assets/nexativ-ai-logo.png" alt="NEXATIV AI" class="sidebar-brand-logo-full" />
+          <img src="assets/triangle-mark.svg" alt="NEXATIV AI" class="sidebar-brand-logo-mini" />
         </div>
         <button type="button" id="sidebar-toggle-btn" class="sidebar-toggle-btn" aria-label="Minimize sidebar" aria-expanded="true" title="Minimize sidebar (Ctrl+B)">‹</button>
       </div>
 
       <div class="sidebar-primary-nav">
         <button id="new-chat-btn" class="new-chat-btn" aria-label="New Conversation" title="New Conversation">
-          <span class="sidebar-action-icon" aria-hidden="true">＋</span>
+          <span class="sidebar-action-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </span>
           <span class="sidebar-action-label">New Chat</span>
         </button>
         <button id="workspaces-btn" class="new-chat-btn workspaces-btn" aria-label="Workspaces" title="Workspaces">
-          <span class="sidebar-action-icon" aria-hidden="true">▦</span>
+          <span class="sidebar-action-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+          </span>
           <span class="sidebar-action-label">Workspaces</span>
         </button>
       </div>
@@ -261,18 +286,22 @@
             <div class="user-profile-name" id="sidebar-user-name">Admin</div>
             <div class="user-profile-status">
               <span class="status-pulse-dot"></span>
-              <span>AI Engine Online</span>
+              <span>Online</span>
             </div>
           </div>
         </div>
 
         <div class="sidebar-split-actions">
           <button id="clear-session-btn" class="sidebar-split-btn" title="Clear Chat Cache">
-            <span>🗑️</span>
+            <span class="split-btn-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </span>
             <span>Clear Cache</span>
           </button>
           <button id="logout-btn" class="sidebar-split-btn logout" title="Sign Out">
-            <span>🚪</span>
+            <span class="split-btn-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            </span>
             <span>Logout</span>
           </button>
         </div>
@@ -282,58 +311,67 @@
 
     <!-- Main Content Area -->
     <main class="main-content">
-      
+
       <header class="app-topbar">
-        <nav id="app-breadcrumb" class="app-breadcrumb" aria-label="Breadcrumb">
-          <span>New Conversation</span>
-        </nav>
+        <div class="topbar-left">
+          <div class="gateway-status" role="status" aria-label="SAP HANA Live gateway status">
+            <span class="status-dot"></span>
+            <span class="gateway-status-text">SAP HANA Live Gateway</span>
+          </div>
+          <nav id="app-breadcrumb" class="app-breadcrumb" aria-label="Breadcrumb">
+            <span>New Conversation</span>
+          </nav>
+        </div>
         <div class="topbar-right">
-          <button type="button" id="workspace-hub-btn" class="topbar-hub-btn" title="Browse & Manage Workspaces by Category">
+          <button type="button" id="workspace-hub-btn" class="topbar-hub-btn" title="Browse &amp; Manage Workspaces by Category">
             <span>⊞</span>
             <span>Workspace Hub</span>
           </button>
-          <div class="gateway-status" role="status" aria-label="SAP HANA Live gateway status">
-            <span class="status-dot"></span>
-            <span class="gateway-status-text">SAP HANA Live</span>
-          </div>
+          <span class="enterprise-badge">Enterprise Connected</span>
         </div>
       </header>
 
       <!-- Chat Messages Container -->
       <div id="chat-messages-container" class="chat-messages-container">
-        
+
         <div id="empty-state" class="empty-state">
           <div class="empty-hero">
-            <div class="hero-ai-orb" aria-hidden="true">
-              <div class="hero-orb-ring r1"></div>
-              <div class="hero-orb-ring r2"></div>
-              <div class="hero-orb-core">✦</div>
+            <div class="hero-triangle-emblem" aria-hidden="true">
+              <img src="assets/triangle-mark.svg" alt="" class="hero-triangle-svg" />
             </div>
-            <h2 class="empty-title">What business insight are you looking for today?</h2>
+            <h2 class="empty-title">What <span class="empty-title-accent">business insight</span> are you looking for today?</h2>
             <p class="empty-subtitle">Ask any question about sales, inventory, gross profit, customers, or branches.</p>
           </div>
 
           <div class="starter-grid">
             <div class="starter-card" data-prompt="Show me the top 5 selling brands with revenue">
-              <div class="starter-icon">📊</div>
+              <div class="starter-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              </div>
               <div class="starter-title">Top Selling Brands</div>
               <div class="starter-desc">Show me the top 5 selling brands with revenue</div>
             </div>
 
             <div class="starter-card" data-prompt="What is our gross profit margin by category?">
-              <div class="starter-icon">💰</div>
+              <div class="starter-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+              </div>
               <div class="starter-title">Gross Profit Breakdown</div>
               <div class="starter-desc">What is our gross profit margin by category?</div>
             </div>
 
             <div class="starter-card" data-prompt="Show current stock quantity and value by warehouse">
-              <div class="starter-icon">📦</div>
+              <div class="starter-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              </div>
               <div class="starter-title">Warehouse Stock Status</div>
               <div class="starter-desc">Show current stock quantity and value by warehouse</div>
             </div>
 
             <div class="starter-card" data-prompt="List the top 10 customers by net sales amount">
-              <div class="starter-icon">👥</div>
+              <div class="starter-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </div>
               <div class="starter-title">Top Customers by Sales</div>
               <div class="starter-desc">List the top 10 customers by net sales amount</div>
             </div>
@@ -395,7 +433,7 @@
           <span id="dashboard-refresh-status" class="dashboard-refresh-status">Refreshing queries</span>
         </div>
 
-        <!-- Inline Dashboard Creation Panel (No Popup / No Alert Box) -->
+        <!-- Inline Dashboard Creation Panel -->
         <section id="dashboard-create-panel" class="dashboard-create-panel hidden" aria-label="Create AI Dashboard">
           <div class="dashboard-create-panel-head">
             <div>
@@ -451,20 +489,25 @@
             placeholder="Ask about sales, stock, customers, or click mic to speak..."
             rows="1"
           ></textarea>
-          
-          <button type="button" id="mic-btn" class="mic-btn" title="Voice to Text (Click to speak)">
-            🎤
+
+          <button type="button" id="mic-btn" class="mic-btn" title="Voice to Text (Click to speak)" aria-label="Voice to Text">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
           </button>
 
-          <button type="submit" id="send-btn" class="send-btn" title="Send message">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <button type="submit" id="send-btn" class="send-btn" title="Send message" aria-label="Send message">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <line x1="22" y1="2" x2="11" y2="13"></line>
               <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
             </svg>
           </button>
         </form>
         <div class="chat-disclaimer">
-          SAP CHAT BOT can analyze complex ERP transactions. Verify key financial figures.
+          Nexativ AI can analyze complex ERP transactions. Verify key financial figures.
         </div>
       </div>
 
@@ -521,10 +564,10 @@
     </div>
   </div>
 
-  <script defer src="dashboard_api.js?v=6.5"></script>
-  <script defer src="dashboard_charts.js?v=6.5"></script>
-  <script defer src="dashboard.js?v=6.5"></script>
-  <script defer src="dashboard_manager.js?v=6.5"></script>
-  <script defer src="app.js?v=6.5"></script>
+  <script defer src="dashboard_api.js?v=7.0"></script>
+  <script defer src="dashboard_charts.js?v=7.0"></script>
+  <script defer src="dashboard.js?v=7.0"></script>
+  <script defer src="dashboard_manager.js?v=7.0"></script>
+  <script defer src="app.js?v=7.0"></script>
 </body>
 </html>

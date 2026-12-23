@@ -2087,3 +2087,25 @@
 2026-12-22 21:17:58,010 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
 2026-12-22 21:17:58,131 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
 2026-12-22 21:17:58,240 - INFO - [InsertDashboardQuery] status=200 response={"value":{"status":200,"message":"Dashboard query inserted successfully."},"formatters":[],"contentTypes":[],"declaredType":null,"statusCode":200}
+2026-12-24 00:51:42,836 - INFO - Starting background RAM dictionary fetch...
+2026-12-24 00:51:42,862 - INFO - Refreshing SAP Entity Dictionary in background...
+2026-12-24 00:51:42,867 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-24 00:51:42,868 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-24 00:51:42,869 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-24 00:51:42,869 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-24 00:51:42,870 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-24 00:51:42,870 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-24 00:51:42,871 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-24 00:51:42,872 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-24 00:51:42,872 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-24 00:51:42,873 - ERROR - Cache Fetch Error: Invalid URL '/GetDatas': No scheme supplied. Perhaps you meant https:///GetDatas?
+2026-12-24 00:51:42,873 - INFO - SAP Entity Dictionary updated successfully.
+2026-12-24 00:53:16,634 - INFO - Starting background RAM dictionary fetch...
+2026-12-24 00:53:16,635 - INFO - Refreshing SAP Entity Dictionary in background...
+2026-12-24 00:53:23,814 - INFO - SAP Entity Dictionary updated successfully.
+2026-12-24 01:59:26,316 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-24 01:59:26,830 - INFO - UDFs Detected in SQL: U_Brand
+2026-12-24 01:59:30,412 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-24 02:00:39,608 - INFO - Session ended cleanly: default
+2026-12-24 02:07:19,451 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-24 02:07:25,062 - INFO - HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"

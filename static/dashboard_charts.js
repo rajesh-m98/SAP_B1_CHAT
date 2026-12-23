@@ -104,10 +104,10 @@
         return normalizeMonthLabel(row[xAxisField]);
       });
 
-      const palette = ["#10B981", "#F59E0B", "#E4E4E7", "#34D399", "#FBBF24"];
-      const gridColor = "rgba(255, 255, 255, 0.08)";
-      const axisColor = "rgba(255, 255, 255, 0.22)";
-      const labelColor = theme.secondaryText || "#A1A1AA";
+      const palette = ["#3B8FD6", "#3FBDEB", "#3A5FB0", "#F0A46C", "#2E86C9"];
+      const gridColor = "rgba(16, 21, 27, 0.07)";
+      const axisColor = "rgba(16, 21, 27, 0.16)";
+      const labelColor = theme.secondaryText || "#526071";
       const option = {
         animation: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         animationDuration: 900,
@@ -115,9 +115,9 @@
         title: { show: false },
         tooltip: {
           trigger: "item",
-          backgroundColor: "#141419",
-          borderColor: "rgba(16, 185, 129, 0.35)",
-          textStyle: { color: "#FAFAFA" }
+          backgroundColor: "#FFFFFF",
+          borderColor: "rgba(59, 143, 214, 0.35)",
+          textStyle: { color: "#10151B" }
         },
         legend: {
           top: 4,
@@ -142,8 +142,8 @@
             ? ["32%", "58%"]
             : ["46%", "68%"],
           roseType: chartType === "pie" ? false : undefined,
-          itemStyle: { borderRadius: 8, borderColor: "#141419", borderWidth: 3 },
-          emphasis: { scale: true, scaleSize: 8, itemStyle: { shadowBlur: 18, shadowColor: "rgba(16, 185, 129, 0.35)" } },
+          itemStyle: { borderRadius: 8, borderColor: "#FFFFFF", borderWidth: 3 },
+          emphasis: { scale: true, scaleSize: 8, itemStyle: { shadowBlur: 18, shadowColor: "rgba(59, 143, 214, 0.32)" } },
           label: { color: labelColor },
           data: rows.map(row => ({
             name: String(row[xAxisField] ?? ""),
@@ -271,18 +271,18 @@
               start: 0,
               end: 100,
               brushSelect: false,
-              borderColor: "rgba(255, 255, 255, 0.14)",
-              backgroundColor: "#101216",
-              fillerColor: "rgba(16, 185, 129, 0.16)",
-              handleStyle: { color: "#10B981", borderColor: "#6EE7B7" },
-              moveHandleStyle: { color: "#10B981" },
+              borderColor: "rgba(59, 143, 214, 0.22)",
+              backgroundColor: "#F2F5F7",
+              fillerColor: "rgba(63, 189, 235, 0.18)",
+              handleStyle: { color: "#3B8FD6", borderColor: "#3A5FB0" },
+              moveHandleStyle: { color: "#3B8FD6" },
               dataBackground: {
-                lineStyle: { color: "#10B981", opacity: 0.45 },
-                areaStyle: { color: "#10B981", opacity: 0.12 }
+                lineStyle: { color: "#3B8FD6", opacity: 0.45 },
+                areaStyle: { color: "#3FBDEB", opacity: 0.15 }
               },
               selectedDataBackground: {
-                lineStyle: { color: "#F59E0B", opacity: 0.85 },
-                areaStyle: { color: "#F59E0B", opacity: 0.18 }
+                lineStyle: { color: "#F0A46C", opacity: 0.85 },
+                areaStyle: { color: "#F0A46C", opacity: 0.22 }
               },
               textStyle: { color: labelColor, fontSize: 10 }
             }

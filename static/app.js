@@ -108,12 +108,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const isLoginCanvas = canvasId === "login-3d-canvas";
     const cubeThemes = isLoginCanvas
       ? [
-          { top: "rgba(16, 185, 129, 0.68)", left: "rgba(5, 150, 105, 0.52)", right: "rgba(4, 120, 87, 0.38)", edge: "rgba(110, 231, 183, 0.78)" },
-          { top: "rgba(245, 158, 11, 0.64)", left: "rgba(217, 119, 6, 0.48)", right: "rgba(180, 83, 9, 0.35)", edge: "rgba(253, 224, 71, 0.72)" }
+          { top: "rgba(94, 208, 245, 0.28)", left: "rgba(59, 143, 214, 0.20)", right: "rgba(58, 95, 176, 0.14)", edge: "rgba(63, 189, 235, 0.45)" },
+          { top: "rgba(240, 164, 108, 0.24)", left: "rgba(127, 214, 247, 0.20)", right: "rgba(59, 143, 214, 0.14)", edge: "rgba(240, 164, 108, 0.45)" }
         ]
       : [
-          { top: "rgba(16, 185, 129, 0.34)", left: "rgba(5, 150, 105, 0.24)", right: "rgba(4, 120, 87, 0.16)", edge: "rgba(16, 185, 129, 0.48)" },
-          { top: "rgba(245, 158, 11, 0.30)", left: "rgba(217, 119, 6, 0.22)", right: "rgba(180, 83, 9, 0.14)", edge: "rgba(245, 158, 11, 0.42)" }
+          { top: "rgba(94, 208, 245, 0.16)", left: "rgba(59, 143, 214, 0.11)", right: "rgba(58, 95, 176, 0.08)", edge: "rgba(63, 189, 235, 0.28)" },
+          { top: "rgba(240, 164, 108, 0.14)", left: "rgba(127, 214, 247, 0.12)", right: "rgba(59, 143, 214, 0.08)", edge: "rgba(240, 164, 108, 0.26)" }
         ];
 
     let width = 0;
@@ -1668,10 +1668,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- 2. Password Visibility Toggle ---
   if (togglePasswordBtn && passwordInput) {
+    const eyeOpenSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+    const eyeClosedSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
     togglePasswordBtn.addEventListener("click", () => {
       const isPassword = passwordInput.getAttribute("type") === "password";
       passwordInput.setAttribute("type", isPassword ? "text" : "password");
-      togglePasswordBtn.textContent = isPassword ? "🙈" : "👁️";
+      togglePasswordBtn.innerHTML = isPassword ? eyeClosedSvg : eyeOpenSvg;
     });
   }
 
@@ -1794,7 +1796,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const submitBtn = document.getElementById("login-btn");
     submitBtn.disabled = true;
-    submitBtn.innerHTML = `<span>Connecting Neural Workspace...</span>`;
+    submitBtn.innerHTML = `<span>Connecting SAP HANA Gateway...</span>`;
 
     try {
       const res = await fetch("/api/v1/login", {
@@ -1839,7 +1841,7 @@ document.addEventListener("DOMContentLoaded", () => {
       loginError.classList.remove("hidden");
     } finally {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = `<span>Sign In to Workspace</span><span class="btn-arrow">→</span>`;
+      submitBtn.innerHTML = `<span>Start Asking</span><span class="btn-arrow">→</span>`;
     }
   });
 
@@ -2463,7 +2465,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const chatPalette = ["#10B981", "#F59E0B", "#34D399", "#FBBF24", "#E4E4E7"];
+      const chatPalette = ["#3B8FD6", "#3FBDEB", "#3A5FB0", "#F0A46C", "#2E86C9"];
       const decodedData = decodePlotlyTypedValue(chart.plotly_fig.data || []).map((trace, idx) => {
         if (!trace || typeof trace !== "object") return trace;
         const color = chatPalette[idx % chatPalette.length];
@@ -2478,27 +2480,27 @@ document.addEventListener("DOMContentLoaded", () => {
       const decodedLayout = decodePlotlyTypedValue(chart.plotly_fig.layout || {});
       delete decodedLayout.template;
       decodedLayout.autosize = true;
-      decodedLayout.font = { color: "#FAFAFA", family: "Manrope, Inter, sans-serif", size: 12 };
+      decodedLayout.font = { color: "#10151B", family: "Manrope, Inter, sans-serif", size: 12 };
       decodedLayout.paper_bgcolor = "rgba(0,0,0,0)";
       decodedLayout.plot_bgcolor = "rgba(0,0,0,0)";
-      decodedLayout.colorway = ["#10B981", "#F59E0B", "#E4E4E7", "#34D399", "#FBBF24"];
+      decodedLayout.colorway = ["#3B8FD6", "#3FBDEB", "#3A5FB0", "#F0A46C", "#2E86C9"];
       decodedLayout.hoverlabel = {
-        bgcolor: "#141419",
-        font: { color: "#FAFAFA", family: "Manrope, Inter, sans-serif", size: 12 },
-        bordercolor: "#10B981"
+        bgcolor: "#FFFFFF",
+        font: { color: "#10151B", family: "Manrope, Inter, sans-serif", size: 12 },
+        bordercolor: "#3B8FD6"
       };
       decodedLayout.xaxis = {
         ...(decodedLayout.xaxis || {}),
-        gridcolor: "rgba(255, 255, 255, 0.08)",
-        linecolor: "rgba(255, 255, 255, 0.16)",
-        color: "#A1A1AA",
+        gridcolor: "rgba(16, 21, 27, 0.07)",
+        linecolor: "rgba(16, 21, 27, 0.16)",
+        color: "#526071",
         automargin: true
       };
       decodedLayout.yaxis = {
         ...(decodedLayout.yaxis || {}),
-        gridcolor: "rgba(255, 255, 255, 0.08)",
-        linecolor: "rgba(255, 255, 255, 0.16)",
-        color: "#A1A1AA",
+        gridcolor: "rgba(16, 21, 27, 0.07)",
+        linecolor: "rgba(16, 21, 27, 0.16)",
+        color: "#526071",
         automargin: true
       };
 

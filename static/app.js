@@ -1854,7 +1854,7 @@ document.addEventListener("DOMContentLoaded", () => {
       loginError.classList.remove("hidden");
     } finally {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = `<span>Start Asking</span><span class="btn-arrow">→</span>`;
+      submitBtn.innerHTML = `<span>Find Out</span><span class="btn-arrow">→</span>`;
     }
   });
 

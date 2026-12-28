@@ -11,7 +11,7 @@ import anthropic
 import requests
 from dotenv import load_dotenv
 
-from config import DB_API_KEY, FILE_SELECT_URL, CONV_SELECT_URL, WS_DHB_INSERT_URL
+from config import DB_API_KEY, FILE_SELECT_URL, CONV_SELECT_URL, WS_DHB_INSERT_URL, UPDATE_URL
 from entity_cache import smart_spell_check
 from workspace_meta import (
     save_dashboard_local,
@@ -862,6 +862,42 @@ def create_dashboard(
         "outputTokens": output_tokens,
     }
 
+def update_dashboard_json(
+    u_id: int,
+    ws_id: int,
+    dhb_id: int,
+    dashboard_json: str,
+) -> None:
+    escaped_dashboard_json = dashboard_json.replace("'", "''")
+    sql = (
+        f'UPDATE {_table_ref()} '
+        f'SET "DASHBOARD_JSON"=\'{escaped_dashboard_json}\' '
+        f'WHERE "USER_ID"={int(u_id)} '
+        f'AND "WS_ID"={int(ws_id)} '
+        f'AND "DHB_ID"={int(dhb_id)}'
+    )
+    response = requests.post(
+        UPDATE_URL,
+        headers=HEADERS,
+        data=sql,
+        timeout=120,
+    )
+    logger.info(
+        "[UpdateDashboardJson] status=%s response=%s",
+        response.status_code,
+        (response.text or "")[:300],
+    )
+    response.raise_for_status()
+    if response.text:
+        try:
+            data = response.json()
+        except json.JSONDecodeError:
+            return
+        if isinstance(data, dict) and any(
+            key.lower() in {"error", "errormessage"} for key in data
+        ):
+            raise RuntimeError(f"Dashboard update API error: {data}")
+
 
 def open_dashboard(
     u_id: int,
@@ -925,9 +961,10 @@ def refresh_dashboard(
     dhb_id: int,
     executor: Callable[[str], object],
 ) -> dict:
-    """Re-executes saved dashboard queries and saves the refreshed JSON additively."""
+    """Re-executes saved dashboard queries and updates the saved JSON."""
     dashboard = open_dashboard(u_id=u_id, ws_id=ws_id, dhb_id=dhb_id, executor=executor)
     refreshed_json = json.dumps(dashboard["dashboard"], ensure_ascii=False)
+    update_dashboard_json(u_id, ws_id, dhb_id, refreshed_json)
     save_dashboard_local(
         u_id=u_id,
         ws_id=ws_id,
@@ -940,25 +977,5 @@ def refresh_dashboard(
         input_tokens=int(dashboard.get("inputTokens") or 0),
         output_tokens=int(dashboard.get("outputTokens") or 0),
     )
-    insert_rows = []
-    for query in dashboard["queries"]:
-        insert_rows.append({
-            "wsId": int(ws_id),
-            "userId": int(u_id),
-            "dhbId": int(dhb_id),
-            "dhbName": dashboard["dhbName"],
-            "dhbPrompt": dashboard["dhbPrompt"],
-            "dhbStatus": dashboard["dhbStatus"],
-            "queryId": int(query["queryId"]),
-            "sqlQuery": query["sql"],
-            "queryOrder": int(query["queryOrder"]),
-            "dashboardJson": refreshed_json,
-            "inputTokens": int(dashboard.get("inputTokens") or 0),
-            "outputTokens": int(dashboard.get("outputTokens") or 0),
-        })
-    try:
-        insert_dashboard_rows(insert_rows)
-    except Exception as exc:
-        logger.warning("HANA dashboard refresh insert failed (saved locally in workspace_meta.db): %s", exc)
     dashboard["dashboardJson"] = refreshed_json
     return dashboard

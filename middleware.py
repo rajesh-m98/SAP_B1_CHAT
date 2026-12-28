@@ -363,7 +363,7 @@ def execute_via_company_api(sql_query: str):
             LIVE_QUERY_URL,
             headers=headers,
             data=clean_sql.encode("utf-8"),
-            timeout=120,
+            timeout=120,    
         )
 
         response.raise_for_status()

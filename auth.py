@@ -1,3 +1,4 @@
+# venv\Scripts\activate
 # uvicorn middleware:app --host 127.0.0.1 --port 7094 
 import os
 import hmac

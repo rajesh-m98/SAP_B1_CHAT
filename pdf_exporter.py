@@ -28,9 +28,9 @@ from reportlab.platypus import (
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-TABLE_HEADER = colors.HexColor("#3A5FB0")
-TABLE_ROW_ALT = colors.HexColor("#F2F7FC")
-TEXT_COLOR = colors.HexColor("#10151B")
+TABLE_HEADER = colors.HexColor("#AB3368")
+TABLE_ROW_ALT = colors.HexColor("#FAF4F7")
+TEXT_COLOR = colors.HexColor("#272224")
 _FONT_NAMES = None
 
 

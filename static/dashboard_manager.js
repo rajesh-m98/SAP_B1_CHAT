@@ -18,6 +18,7 @@
       back: document.getElementById("dashboard-back-btn"),
       refresh: document.getElementById("dashboard-refresh-btn"),
       loading: document.getElementById("dashboard-loading"),
+      progress: document.getElementById("dashboard-progress"),
       error: document.getElementById("dashboard-error"),
       list: document.getElementById("dashboard-list"),
       detail: document.getElementById("dashboard-detail")
@@ -61,6 +62,9 @@
     const workspace = activeWorkspace;
     const requestToken = ++dashboardListRequestToken;
     const el = elements();
+    if (refreshController) refreshController.abort();
+    el.progress.classList.add("hidden");
+    el.loading.textContent = "Loading dashboards...";
     el.loading.classList.remove("hidden");
     el.error.classList.add("hidden");
     el.list.innerHTML = "";
@@ -97,12 +101,17 @@
 
   async function openDashboard(dashboardId, forceRefresh = false) {
     if (!activeWorkspace) return;
+    dashboardListRequestToken++;
     activeDashboardId = dashboardId;
     window.activeDashboardId = dashboardId;
     closeCreateDashboardPanel();
     if (refreshController) refreshController.abort();
     refreshController = new AbortController();
+    const { signal } = refreshController;
     const el = elements();
+    el.progress.classList.add("hidden");
+    el.progress.classList.remove("is-complete");
+    el.loading.textContent = "Loading dashboard...";
     el.loading.classList.remove("hidden");
     el.error.classList.add("hidden");
     el.list.classList.add("hidden");
@@ -110,8 +119,10 @@
     el.detail.innerHTML = `<div class="dashboard-grid">${'<div class="dashboard-skeleton"></div>'.repeat(6)}</div>`;
     el.back.classList.remove("hidden");
     el.create.classList.add("hidden");
-    el.title.textContent = "Loading dashboard...";
-    let refreshInterval = null;
+    if (!forceRefresh) {
+      el.title.textContent = "Dashboard";
+      if (el.description) el.description.textContent = "";
+    }
 
     try {
       const saved = await window.DashboardApi.saved(
@@ -119,51 +130,38 @@
         activeWorkspace.wsId,
         dashboardId
       );
+      if (signal.aborted) return;
       el.title.textContent = saved.dhbName || `Dashboard ${saved.dhbId}`;
       if (el.description) el.description.textContent = saved.dhbPrompt || "";
       if (window.updateAppBreadcrumb) window.updateAppBreadcrumb(saved.dhbName || `Dashboard ${saved.dhbId}`);
 
       const hasSavedDashboard = Boolean(saved.dashboard || saved.dashboardJson);
-      const progress = document.getElementById("dashboard-progress");
-      const progressBar = document.getElementById("dashboard-progress-bar");
+      const savedQueryResults = saved.queryResults || {};
+      const hasSavedQueryData = Object.values(savedQueryResults).some(
+        result => result && result.status === "SUCCESS"
+      );
       const refreshStatus = document.getElementById("dashboard-refresh-status");
-      const refreshButton = document.getElementById("dashboard-refresh-btn");
-      if (refreshButton) refreshButton.classList.remove("hidden");
+      if (el.refresh) el.refresh.classList.remove("hidden");
 
-      if (hasSavedDashboard) {
+      if (hasSavedDashboard && hasSavedQueryData) {
         window.DashboardRenderer.render(
           el.detail,
           saved.dashboard || saved.dashboardJson,
-          saved.queryResults || {}
+          savedQueryResults
         );
+        el.detail.querySelectorAll(".dashboard-component").forEach(card => card.classList.add("dashboard-widget-updating"));
       }
-
-      if (!forceRefresh && hasSavedDashboard) {
-        if (progress) progress.classList.add("hidden");
-        return;
-      }
-
-      el.detail.querySelectorAll(".dashboard-component").forEach(card => card.classList.add("dashboard-widget-updating"));
-      if (progress) progress.classList.remove("hidden");
+      el.loading.classList.add("hidden");
+      el.progress.classList.remove("hidden");
       if (refreshStatus) refreshStatus.textContent = "Updating live HANA data...";
-      if (progressBar) progressBar.style.width = "12%";
-      const savedQueryCount = Array.isArray(saved.queries) ? saved.queries.length : 1;
-      let completedQueries = 0;
-      refreshInterval = setInterval(() => {
-        completedQueries = Math.min(savedQueryCount, completedQueries + 1);
-        if (refreshStatus) refreshStatus.textContent =
-          `Refreshing queries ${completedQueries} of ${savedQueryCount}...`;
-        if (progressBar) progressBar.style.width =
-          `${12 + Math.round((completedQueries / savedQueryCount) * 78)}%`;
-      }, 350);
 
       const dashboard = await window.DashboardApi.refresh(
         activeWorkspace.userId,
         activeWorkspace.wsId,
         dashboardId,
-        refreshController.signal
+        signal
       );
-      clearInterval(refreshInterval);
+      if (signal.aborted) return;
       el.title.textContent = dashboard.dhbName || saved.dhbName || `Dashboard ${dashboard.dhbId}`;
       if (window.updateAppBreadcrumb) window.updateAppBreadcrumb(dashboard.dhbName || saved.dhbName || `Dashboard ${dashboard.dhbId}`);
       window.DashboardRenderer.render(
@@ -171,20 +169,18 @@
         dashboard.dashboard || dashboard.dashboardJson,
         dashboard.queryResults || {}
       );
-      el.detail.querySelectorAll(".dashboard-component").forEach((card, index) => {
-        card.classList.remove("dashboard-widget-updating");
-        card.classList.add("dashboard-widget-fade");
-        card.style.animationDelay = `${index * 70}ms`;
-      });
-      if (progressBar) progressBar.style.width = "100%";
-      if (refreshStatus) {
-        refreshStatus.textContent = "Updated just now";
-        setTimeout(() => {
-          if (progress) progress.classList.add("hidden");
-        }, 700);
-      }
+      el.progress.classList.add("is-complete");
+      if (refreshStatus) refreshStatus.textContent = "Updated just now";
+      setTimeout(() => {
+        if (!signal.aborted) el.progress.classList.add("hidden");
+      }, 700);
     } catch (error) {
-      if (refreshInterval) clearInterval(refreshInterval);
+      if (signal.aborted) return;
+      el.progress.classList.add("hidden");
+      if (el.detail.querySelector(".dashboard-skeleton")) {
+        el.detail.innerHTML = "";
+        el.title.textContent = "Dashboard unavailable";
+      }
       if (error.name !== "AbortError") {
         el.detail.querySelectorAll(".dashboard-component").forEach(card => {
           card.classList.remove("dashboard-widget-updating");
@@ -204,7 +200,7 @@
         showError(el.error, error.message || "Could not refresh dashboard.");
       }
     } finally {
-      el.loading.classList.add("hidden");
+      if (!signal.aborted) el.loading.classList.add("hidden");
     }
   }
 
@@ -229,10 +225,12 @@
 
   async function submitCreateDashboard(name, requirement) {
     if (!activeWorkspace || dashboardCreationInProgress) return;
+    dashboardListRequestToken++;
     dashboardCreationInProgress = true;
     closeCreateDashboardPanel();
 
     const el = elements();
+    el.loading.textContent = "Generating dashboard...";
     el.loading.classList.remove("hidden");
     el.error.classList.add("hidden");
     el.create.disabled = true;
@@ -241,7 +239,8 @@
     el.detail.innerHTML = `<div class="dashboard-grid">${'<div class="dashboard-skeleton"></div>'.repeat(6)}</div>`;
     el.back.classList.remove("hidden");
     el.create.classList.add("hidden");
-    el.title.textContent = "Generating dashboard...";
+    el.title.textContent = name.trim() || "New dashboard";
+    if (el.description) el.description.textContent = requirement.trim();
 
     try {
       const dashboard = await window.DashboardApi.create(
@@ -308,6 +307,7 @@
     },
 
     close() {
+      dashboardListRequestToken++;
       closeCreateDashboardPanel();
       if (refreshController) {
         refreshController.abort();

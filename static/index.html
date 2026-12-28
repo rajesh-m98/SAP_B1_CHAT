@@ -6,19 +6,19 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <meta name="theme-color" content="#F2F5F7" />
+  <meta name="theme-color" content="#120911" />
   <title>NEXATIV AI • Enterprise Business Intelligence</title>
 
-  <!-- Tab Icon (Downward Glass Triangle Mark) -->
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=7.0" />
-  <link rel="shortcut icon" type="image/svg+xml" href="assets/favicon.svg?v=7.0" />
+  <!-- Tab Icon -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=9.0" />
+  <link rel="shortcut icon" type="image/svg+xml" href="assets/favicon.svg?v=9.0" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=8.2" />
+  <link rel="stylesheet" href="style.css?v=10.1" />
   <script>
     try {
       if (
@@ -38,117 +38,149 @@
   <!-- Marked CDN for markdown rendering -->
   <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
-<body>
+<body class="demo-4">
 
-  <!-- ==================== 1. NEXATIV AI LOGIN SCREEN ==================== -->
-  <div id="login-screen" class="login-viewport">
-    <!-- Subtle Bottom-Left Parallel Horizontal Lines (Panel 3 Style) -->
-    <svg class="login-bg-lines" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="hLineBlue" x1="0" y1="0" x2="780" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#3B8FD6" stop-opacity="0.34" />
-          <stop offset="65%" stop-color="#5ED0F5" stop-opacity="0.16" />
-          <stop offset="100%" stop-color="#5ED0F5" stop-opacity="0" />
-        </linearGradient>
-        <linearGradient id="hLineGold" x1="0" y1="0" x2="740" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F0A46C" stop-opacity="0.28" />
-          <stop offset="65%" stop-color="#F0A46C" stop-opacity="0.12" />
-          <stop offset="100%" stop-color="#F0A46C" stop-opacity="0" />
-        </linearGradient>
-      </defs>
-      <line x1="0" y1="772" x2="780" y2="772" stroke="url(#hLineBlue)" stroke-width="1.2" />
-      <line x1="0" y1="790" x2="780" y2="790" stroke="url(#hLineBlue)" stroke-width="1.2" />
-      <line x1="0" y1="808" x2="740" y2="808" stroke="url(#hLineGold)" stroke-width="1.2" />
-      <line x1="0" y1="826" x2="780" y2="826" stroke="url(#hLineBlue)" stroke-width="1.2" />
-      <line x1="0" y1="844" x2="780" y2="844" stroke="url(#hLineBlue)" stroke-width="1.2" />
-      <line x1="0" y1="862" x2="740" y2="862" stroke="url(#hLineGold)" stroke-width="1.2" />
-      <line x1="0" y1="880" x2="780" y2="880" stroke="url(#hLineBlue)" stroke-width="1.2" />
-      <line x1="0" y1="896" x2="780" y2="896" stroke="url(#hLineBlue)" stroke-width="1.2" />
-    </svg>
-    <canvas id="login-3d-canvas" class="login-3d-canvas" aria-hidden="true"></canvas>
-
-    <!-- Top-Right Live Gateway Status Pill -->
-    <header class="login-topbar">
-      <div class="topbar-meta-group">
-        <div class="system-status">
-          <span class="status-dot"></span>
-          <span>SAP HANA Live Gateway</span>
-          <span class="status-online-pill">Online</span>
+  <!-- ==================== 1. NEXATIV AI VOICE NOTES LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="stage">
+    <section class="login" aria-label="Sign in" id="login-3d-stage">
+      <div class="login-card" id="login-card">
+        <div class="brand">
+          <img src="assets/nexativ-ai-logo-white.png" alt="NEXATIV AI — A Product by Techative" class="login-brand-logo" />
         </div>
-      </div>
-    </header>
 
-    <!-- Split Clean Editorial Login Grid (Panel 3) -->
-    <main class="login-landing-grid">
-      <!-- Left Showcase Column -->
-      <section class="landing-showcase" aria-label="NEXATIV AI Overview">
-        <div class="login-brand-lockup">
-          <img src="assets/nexativ-ai-logo.png" alt="NEXATIV AI — A Product by Techative" class="login-brand-logo" />
-        </div>
-        <h1 class="landing-headline">
-          Know before you<br />decide.
-        </h1>
-        <p class="landing-subcopy">
-          Your business data, one question away.
-        </p>
-      </section>
+        <header class="intro">
+          <h1>Welcome <em>Back</em></h1>
+          <p>Sign in to your NEXATIV AI account</p>
+        </header>
 
-      <!-- Right Minimal Sign-In Form -->
-      <div class="login-card-wrapper">
-        <div class="login-card-3d-stage" id="login-3d-stage">
-          <div class="login-card" id="login-card">
-            <div class="card-brand-header">
-              <h2 class="card-title">Sign in</h2>
+        <form id="login-form" class="placeholder minimal" autocomplete="off">
+          <div id="login-error" class="login-error-alert hidden"></div>
+
+          <div class="fields">
+            <div class="field username">
+              <label class="name" for="username">Username</label>
+              <div class="box">
+                <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none">
+                  <circle cx="12" cy="7.3" r="4"/>
+                  <path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2"/>
+                </svg>
+                <input type="text" id="username" required spellcheck="false" autocapitalize="none" autocomplete="username" placeholder="Username" />
+              </div>
             </div>
 
-            <form id="login-form">
-              <div id="login-error" class="login-error-alert hidden"></div>
-
-              <div class="form-group">
-                <label for="username">Username</label>
-                <div class="input-container">
-                  <span class="input-icon" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                  </span>
-                  <input type="text" id="username" placeholder="e.g. manager" required autocomplete="username" />
-                </div>
+            <div class="field password">
+              <label class="name" for="password">Password</label>
+              <div class="box">
+                <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none">
+                  <rect x="4.5" y="10" width="15" height="11" rx="3"/>
+                  <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/>
+                </svg>
+                <input type="password" id="password" required spellcheck="false" autocapitalize="none" autocomplete="current-password" placeholder="Password" />
+                <button type="button" id="toggle-password" class="eye" aria-label="Show password" aria-pressed="false" title="Show/Hide password">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none">
+                    <path d="m3 3 18 18M9 5.5q1-.5 3-.5c6 0 10 7 10 7l-2.5 3.5M6.1 6.7C3.3 9 2 12 2 12s4 7 10 7c2 0 4-.6 5-1.6m-7-7a2.8 2.8 0 0 0 4 4"/>
+                  </svg>
+                </button>
               </div>
-
-              <div class="form-group">
-                <label for="password">Password</label>
-                <div class="input-container">
-                  <span class="input-icon" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                    </svg>
-                  </span>
-                  <input type="password" id="password" placeholder="••••••••••" required autocomplete="current-password" />
-                  <button type="button" id="toggle-password" class="eye-toggle-btn" title="Show/Hide password" aria-label="Show or hide password">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <button type="submit" id="login-btn" class="primary-btn">
-                <span>Find Out</span>
-                <span class="btn-arrow">→</span>
-              </button>
-            </form>
+            </div>
           </div>
-        </div>
-      </div>
-    </main>
 
+          <div class="access">
+            <button type="submit" id="login-btn" class="sign">
+              <span>Sign In</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none">
+                <path d="M4 12h15m-6.5-6.5L19 12l-6.5 6.5"/>
+              </svg>
+            </button>
+            <span class="sep">or</span>
+            <button type="button" id="support-btn" class="support" aria-haspopup="dialog" aria-controls="support-dialog">
+              <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none">
+                <g id="support-headset">
+                  <path d="M3 14v-3a9 9 0 0 1 18 0v5a4.5 4.5 0 0 1-4.5 4.5H13"/>
+                  <rect x="3" y="11" width="4" height="7" rx="1.5"/>
+                  <rect x="17" y="11" width="4" height="7" rx="1.5"/>
+                </g>
+              </svg>
+              Contact Support
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="scene" aria-label="Interactive example with sample data">
+      <div class="demo-tag">
+        <span class="gateway-live-chip">
+          <span class="gateway-live-dot"></span>
+          SAP HANA Live
+        </span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none">
+          <path d="M20 11.5a8 8 0 0 1-8 8H4l1.25-3.65a8.1 8.1 0 1 1 14.75-4.35z"/>
+          <path d="M8.5 11.5h.1m3.4 0h.1m3.4 0h.1"/>
+        </svg>
+        Sample chat
+      </div>
+
+      <div class="thread" id="voice-demo-thread">
+        <div class="spoken">
+          <div class="listen">
+            <div class="art" aria-hidden="true">
+              <canvas id="voice-wave-canvas"></canvas>
+            </div>
+            <div class="mic" id="voice-demo-mic" aria-hidden="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none">
+                <rect x="9" y="3" width="6" height="12" rx="3"/>
+                <path d="M5.5 11v1a6.5 6.5 0 0 0 13 0v-1M12 19v3"/>
+              </svg>
+            </div>
+          </div>
+          <span class="question" aria-live="polite" data-q></span>
+        </div>
+
+        <div class="reply">
+          <span class="badge">
+            <svg aria-hidden="true" class="spark" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none">
+              <path stroke="none" fill="currentColor" d="M12 0C13.9 9.4 14.6 10.1 24 12 14.6 13.9 13.9 14.6 12 24 10.1 14.6 9.4 13.9 0 12 9.4 10.1 10.1 9.4 12 0Z"/>
+            </svg>
+            NEXATIV AI
+          </span>
+          <div class="response" aria-live="polite" aria-atomic="true" data-a></div>
+        </div>
+
+        <div class="choices" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <dialog id="support-dialog" aria-labelledby="dialog-title" aria-describedby="support-description">
+      <div class="support-art" aria-hidden="true">
+        <svg class="support-wave" viewBox="0 0 264 60" fill="none" stroke-width="3.5" stroke-linecap="round">
+          <defs>
+            <linearGradient id="support-wave-color">
+              <stop stop-color="#FF9469" stop-opacity="0"/>
+              <stop offset=".28" stop-color="#FF9469"/>
+              <stop offset=".72" stop-color="#ED6099"/>
+              <stop offset="1" stop-color="#ED6099" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path stroke="url(#support-wave-color)"
+                d="M3 27v6 M10 24v12 M17 26v8 M24 20v20 M31 15v30 M38 21v18 M45 25v10 M52 22v16 M59 15v30 M66 9v42 M73 18v24 M80 24v12 M87 26v8 M94 22v16
+                   M170 25v10 M177 21v18 M184 24v12 M191 16v28 M198 8v44 M205 14v32 M212 22v16 M219 26v8 M226 23v14 M233 17v26 M240 21v18 M247 26v8 M254 24v12 M261 27v6"/>
+        </svg>
+        <svg class="support-icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none">
+          <use href="#support-headset"/>
+        </svg>
+      </div>
+      <h2 id="dialog-title">Contact Support</h2>
+      <p id="support-description">Your company’s NEXATIV AI administrator can help you sign in or access your SAP HANA workspace.</p>
+      <button type="button" id="support-dialog-close" class="sign">Close</button>
+    </dialog>
   </div>
 
-  <!-- ==================== 2. CHAT APP SCREEN ==================== -->
+  <!-- ==================== 2. CHAT APP SCREEN (LIGHT VERSION OF LOGIN THEME) ==================== -->
   <div id="app-screen" class="app-layout hidden">
     <div class="app-ambient-backdrop" aria-hidden="true"></div>
     <canvas id="app-ambient-canvas" class="app-ambient-canvas" aria-hidden="true"></canvas>
@@ -160,26 +192,30 @@
           <img src="assets/nexativ-ai-logo.png" alt="NEXATIV AI" class="sidebar-brand-logo-full" />
           <img src="assets/triangle-mark.svg" alt="NEXATIV AI" class="sidebar-brand-logo-mini" />
         </div>
-        <button type="button" id="sidebar-toggle-btn" class="sidebar-toggle-btn" aria-label="Minimize sidebar" aria-expanded="true" title="Minimize sidebar (Ctrl+B)">‹</button>
       </div>
 
-      <div class="sidebar-primary-nav">
-        <button id="new-chat-btn" class="new-chat-btn" aria-label="New Conversation" title="New Conversation">
+      <div class="sidebar-primary-nav" role="tablist" aria-label="Sidebar Mode">
+        <button id="chats-tab-btn" type="button" class="new-chat-btn sidebar-tab-btn" role="tab" aria-selected="true" aria-label="Chats" title="Chats">
           <span class="sidebar-action-icon" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
           </span>
-          <span class="sidebar-action-label">New Chat</span>
+          <span class="sidebar-action-label">Chats</span>
         </button>
-        <button id="workspaces-btn" class="new-chat-btn workspaces-btn" aria-label="Workspaces" title="Workspaces">
+        <button id="workspaces-btn" type="button" class="new-chat-btn sidebar-tab-btn workspaces-btn" role="tab" aria-selected="false" aria-label="Workspaces" title="Workspaces">
           <span class="sidebar-action-icon" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
           </span>
           <span class="sidebar-action-label">Workspaces</span>
         </button>
+        <button id="mini-new-chat-btn" type="button" class="new-chat-btn mini-new-chat-only" aria-label="New Chat" title="New Chat">
+          <span class="sidebar-action-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </span>
+        </button>
       </div>
       <div class="sidebar-divider"></div>
 
-      <!-- Workspace Sidebar Navigation with Visible Create & Category Scoped Search -->
+      <!-- Workspace Sidebar Navigation -->
       <div id="workspace-navigation" class="sidebar-workspace-wrapper hidden">
         <div class="workspace-nav-actions">
           <button type="button" id="sidebar-create-ws-btn" class="ws-action-pill primary" title="Create Workspace">
@@ -192,18 +228,16 @@
           </button>
         </div>
 
-        <div id="sidebar-ws-categories" class="sidebar-ws-categories" aria-label="Workspace categories"></div>
-
         <div class="sidebar-ws-search-box">
           <span class="sidebar-ws-search-icon" aria-hidden="true">⌕</span>
           <input
             type="search"
             id="sidebar-ws-search"
             class="sidebar-ws-search"
-            placeholder="Search in category..."
+            aria-label="Search all workspaces"
+            placeholder="Search all workspaces..."
             autocomplete="off"
           />
-          <span id="sidebar-ws-scope-hint" class="sidebar-ws-scope-hint">All</span>
         </div>
 
         <div id="workspace-panel" class="workspace-panel">
@@ -215,7 +249,12 @@
       <div class="sidebar-conversations-section" style="min-height: 0; overflow-y: auto;">
         <div class="conversations-header">
           <span class="conversations-title">Recent Chats</span>
-          <span class="conv-count-badge" id="conv-count-badge">0</span>
+          <div class="conversations-header-actions">
+            <span class="conv-count-badge" id="conv-count-badge">0</span>
+            <button type="button" id="new-chat-btn" class="workspace-section-add recent-chat-add-btn" aria-label="New Chat" title="New Chat">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+          </div>
         </div>
         <div id="conversations-list" class="conversations-list"></div>
       </div>
@@ -251,6 +290,9 @@
 
     </aside>
 
+    <!-- Centered Sidebar Expand/Collapse Handle On Vertical Divider Line -->
+    <button type="button" id="sidebar-toggle-btn" class="sidebar-toggle-btn" aria-label="Minimize sidebar" aria-expanded="true" title="Minimize sidebar (Ctrl+B)">‹</button>
+
     <!-- Main Content Area -->
     <main class="main-content">
 
@@ -278,8 +320,15 @@
 
         <div id="empty-state" class="empty-state">
           <div class="empty-hero">
-            <div class="hero-triangle-emblem" aria-hidden="true">
-              <img src="assets/triangle-mark.svg" alt="" class="hero-triangle-svg" />
+            <div class="hero-voice-emblem" aria-hidden="true">
+              <div class="hero-voice-ring r1"></div>
+              <div class="hero-voice-ring r2"></div>
+              <div class="hero-voice-core">
+                <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none">
+                  <rect x="9" y="3" width="6" height="12" rx="3"/>
+                  <path d="M5.5 11v1a6.5 6.5 0 0 0 13 0v-1M12 19v3"/>
+                </svg>
+              </div>
             </div>
             <h2 class="empty-title">What <span class="empty-title-accent">business insight</span> are you looking for today?</h2>
             <p class="empty-subtitle">Ask any question about sales, inventory, gross profit, customers, or branches.</p>
@@ -412,7 +461,7 @@
           </form>
         </section>
 
-        <div id="dashboard-loading" class="dashboard-loading hidden">Loading dashboard...</div>
+        <div id="dashboard-loading" class="dashboard-loading hidden" role="status">Loading dashboard...</div>
         <div id="dashboard-error" class="dashboard-error hidden"></div>
 
         <div id="dashboard-list" class="dashboard-list"></div>
@@ -506,10 +555,10 @@
     </div>
   </div>
 
-  <script defer src="dashboard_api.js?v=7.9"></script>
-  <script defer src="dashboard_charts.js?v=7.9"></script>
-  <script defer src="dashboard.js?v=7.9"></script>
-  <script defer src="dashboard_manager.js?v=7.9"></script>
-  <script defer src="app.js?v=8.1"></script>
+  <script defer src="dashboard_api.js?v=9.0"></script>
+  <script defer src="dashboard_charts.js?v=9.2"></script>
+  <script defer src="dashboard.js?v=9.0"></script>
+  <script defer src="dashboard_manager.js?v=9.7"></script>
+  <script defer src="app.js?v=10.0"></script>
 </body>
 </html>

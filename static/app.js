@@ -31,6 +31,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const voiceWave = document.getElementById("voice-wave");
   const starterCards = document.querySelectorAll(".starter-card");
   const newChatBtn = document.getElementById("new-chat-btn");
+  const chatsTabBtn = document.getElementById("chats-tab-btn");
+  const miniNewChatBtn = document.getElementById("mini-new-chat-btn");
   const clearSessionBtn = document.getElementById("clear-session-btn");
   const logoutBtn = document.getElementById("logout-btn");
   const workspacesBtn = document.getElementById("workspaces-btn");
@@ -43,9 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const sidebarCreateWsBtn = document.getElementById("sidebar-create-ws-btn");
   const openWsHubBtn = document.getElementById("open-ws-hub-btn");
   const workspaceHubBtn = document.getElementById("workspace-hub-btn");
-  const sidebarWsCategories = document.getElementById("sidebar-ws-categories");
   const sidebarWsSearchInput = document.getElementById("sidebar-ws-search");
-  const sidebarWsScopeHint = document.getElementById("sidebar-ws-scope-hint");
 
   const workspacesScreen = document.getElementById("workspaces-screen");
   const hubBackChatBtn = document.getElementById("hub-back-chat-btn");
@@ -77,6 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentChatTitle = sessionStorage.getItem("sap_chat_title") || null;
   let activeCharts = [];
   let currentSessionId = "sess_" + Date.now();
+  let lastRegularSessionId = null;
 
   // Workspace state
   const DEFAULT_CATEGORIES = ["General", "Sales", "Inventory", "Finance", "Purchasing", "Customers"];
@@ -108,12 +109,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const isLoginCanvas = canvasId === "login-3d-canvas";
     const cubeThemes = isLoginCanvas
       ? [
-          { top: "rgba(94, 208, 245, 0.28)", left: "rgba(59, 143, 214, 0.20)", right: "rgba(58, 95, 176, 0.14)", edge: "rgba(63, 189, 235, 0.45)" },
-          { top: "rgba(240, 164, 108, 0.24)", left: "rgba(127, 214, 247, 0.20)", right: "rgba(59, 143, 214, 0.14)", edge: "rgba(240, 164, 108, 0.45)" }
+          { top: "rgba(255, 136, 179, 0.24)", left: "rgba(171, 51, 104, 0.18)", right: "rgba(70, 19, 40, 0.14)", edge: "rgba(255, 185, 153, 0.42)" },
+          { top: "rgba(142, 190, 255, 0.22)", left: "rgba(255, 185, 153, 0.18)", right: "rgba(171, 51, 104, 0.12)", edge: "rgba(255, 136, 179, 0.40)" }
         ]
       : [
-          { top: "rgba(94, 208, 245, 0.16)", left: "rgba(59, 143, 214, 0.11)", right: "rgba(58, 95, 176, 0.08)", edge: "rgba(63, 189, 235, 0.28)" },
-          { top: "rgba(240, 164, 108, 0.14)", left: "rgba(127, 214, 247, 0.12)", right: "rgba(59, 143, 214, 0.08)", edge: "rgba(240, 164, 108, 0.26)" }
+          { top: "rgba(255, 136, 179, 0.14)", left: "rgba(255, 185, 153, 0.12)", right: "rgba(171, 51, 104, 0.08)", edge: "rgba(255, 136, 179, 0.24)" },
+          { top: "rgba(142, 190, 255, 0.13)", left: "rgba(255, 185, 153, 0.10)", right: "rgba(171, 51, 104, 0.07)", edge: "rgba(142, 190, 255, 0.22)" }
         ];
 
     let width = 0;
@@ -257,9 +258,270 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  init3DNeuralCanvas("login-3d-canvas", { nodeCount: 24, alphaScale: 1 });
-  init3DNeuralCanvas("app-ambient-canvas", { nodeCount: 16, alphaScale: 0.65 });
-  initLoginCardTilt();
+  init3DNeuralCanvas("app-ambient-canvas", { nodeCount: 14, alphaScale: 0.55 });
+
+  // --- 1C. Voice Notes Login Wave Animation & Auto-Slider ---
+  (function initVoiceNotesShowcase() {
+    const thread = document.getElementById("voice-demo-thread");
+    const canvas = document.getElementById("voice-wave-canvas");
+    const mic = document.getElementById("voice-demo-mic");
+    const supportBtn = document.getElementById("support-btn");
+    const supportDialog = document.getElementById("support-dialog");
+    const supportClose = document.getElementById("support-dialog-close");
+
+    if (supportBtn && supportDialog) {
+      supportBtn.addEventListener("click", () => {
+        if (typeof supportDialog.showModal === "function") supportDialog.showModal();
+      });
+      if (supportClose) supportClose.addEventListener("click", () => supportDialog.close());
+      supportDialog.addEventListener("click", (e) => {
+        if (e.target === supportDialog) {
+          const r = supportDialog.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+            supportDialog.close();
+          }
+        }
+      });
+    }
+
+    if (!thread || !canvas || !mic) return;
+
+    const examples = [
+      [
+        "Top sales",
+        "What are our top selling brands?",
+        "<strong class=\"number\">₹42.8 L</strong><p>Led by top 5 brands across 14 branches.</p>"
+      ],
+      [
+        "Gross profit",
+        "How is our gross profit margin?",
+        "<strong class=\"number\">24.6%</strong><p>Up +2.1% compared to last quarter.</p>"
+      ],
+      [
+        "Stock watch",
+        "Which warehouses need restock?",
+        "<strong class=\"number\">3 alerts</strong><p>Live inventory sync across all branches.</p>"
+      ]
+    ];
+
+    const choices = thread.querySelector(".choices");
+    const question = thread.querySelector("[data-q]");
+    const response = thread.querySelector("[data-a]");
+    let selection = 0;
+
+    function choose(index, interactive = true) {
+      selection = index;
+      if (question) question.textContent = examples[index][1];
+      if (response) response.innerHTML = examples[index][2];
+      if (choices) {
+        Array.from(choices.children).forEach((pill, i) => {
+          pill.setAttribute("aria-current", String(i === index));
+        });
+      }
+      if (interactive) {
+        thread.classList.remove("changed");
+        void thread.offsetWidth;
+        thread.classList.add("changed");
+        onPrompt();
+      }
+    }
+
+    if (choices) {
+      examples.forEach(([label]) => {
+        const pill = document.createElement("span");
+        pill.className = "choice-pill";
+        pill.textContent = label;
+        choices.appendChild(pill);
+      });
+    }
+    choose(0, false);
+
+    function reserveRoom() {
+      const bounds = thread.getBoundingClientRect();
+      if (!bounds.width) return;
+      const copy = thread.cloneNode(true);
+      copy.setAttribute("aria-hidden", "true");
+      copy.classList.remove("changed");
+      Object.assign(copy.style, {
+        position: "absolute",
+        width: bounds.width + "px",
+        visibility: "hidden",
+        pointerEvents: "none",
+        left: "0",
+        top: "0",
+        minHeight: "0px",
+        margin: "0px"
+      });
+      const voice = copy.querySelector(".spoken");
+      if (voice) voice.style.minHeight = "0px";
+      const reply = copy.querySelector(".reply");
+      if (reply) reply.style.minHeight = "0px";
+      thread.parentNode.appendChild(copy);
+      let maxHeight = 0, maxVoice = 0, maxReply = 0;
+      examples.forEach((sample) => {
+        const text = copy.querySelector("[data-q]");
+        if (text) text.textContent = sample[1];
+        const ans = copy.querySelector("[data-a]");
+        if (ans) ans.innerHTML = sample[2];
+        maxHeight = Math.max(maxHeight, copy.offsetHeight);
+        if (voice) maxVoice = Math.max(maxVoice, voice.offsetHeight);
+        if (reply) maxReply = Math.max(maxReply, reply.offsetHeight);
+      });
+      copy.remove();
+      if (voice) {
+        const liveSpoken = thread.querySelector(".spoken");
+        const liveReply = thread.querySelector(".reply");
+        if (liveSpoken) liveSpoken.style.minHeight = maxVoice + "px";
+        if (liveReply) liveReply.style.minHeight = maxReply + "px";
+      } else {
+        thread.style.minHeight = maxHeight + "px";
+      }
+    }
+
+    let measuredAt = -1;
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(([entry]) => {
+        if (measuredAt !== entry.contentRect.width) {
+          measuredAt = entry.contentRect.width;
+          requestAnimationFrame(reserveRoom);
+        }
+      }).observe(thread);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(reserveRoom);
+    }
+
+    const targetFps = 60;
+    const pen = canvas.getContext("2d");
+    let seconds = 0, lastPrompt = -10, lastTick = 0, frame = 0;
+    let viewWidth = 0, viewHeight = 0, dpr = 1;
+    let inView = true;
+    const tau = Math.PI * 2;
+
+    function draw(c, w, h, time, age) {
+      const mid = h * 0.5, small = w < 600;
+      const pitch = small ? 5.35 : 7.6;
+      const n = Math.round(w / pitch);
+      const halfWidth = Math.min(4.2, w / n * 0.53);
+      const energy = Math.max(0, 1 - age / 1.35);
+      const pulse = energy * energy;
+      const offset = time * 0.87 + 0.64 * selection;
+      const color = c.createLinearGradient(0, 0, w, 0);
+      [
+        [0, "#fd618300"], [0.09, "#fd897c9c"], [0.21, "#ff9b80"], [0.43, "#ff689b"],
+        [0.57, "#ff80bd"], [0.71, "#ff918a"], [0.785, "#ec9ac5"], [0.87, "#85b5ff"],
+        [0.94, "#6a94ff9c"], [1, "#7c94ff00"]
+      ].forEach(([p, tint]) => color.addColorStop(p, tint));
+
+      const center = w * 0.5;
+      const rad = (mic.offsetWidth || 80) / 2;
+      const light = c.createRadialGradient(center, mid, rad * 0.5, center, mid, rad * 2.25);
+      light.addColorStop(0, "rgba(255,153,187," + (0.36 + 0.07 * Math.sin(3 * time) + pulse * 0.15) + ")");
+      light.addColorStop(1, "rgba(245,96,160,0)");
+      c.fillStyle = light;
+      c.fillRect(0, 0, w, h);
+      c.lineCap = "round";
+
+      const shape = new Path2D();
+      for (let i = 0; i < n; i++) {
+        const u = (i + 0.5) / n;
+        const x = u * w;
+        const wave = u * 14.1 - 2.5 * offset + 1.38 + 0.36 * Math.sin(time * 1.77 + u * 11);
+        const syllable = 0.22 + 0.78 * Math.pow(0.5 + 0.5 * Math.sin(wave * 2), 0.82);
+        const modulation = 0.39 + 0.61 * Math.abs(Math.cos(31.7 * u - 5.7 * offset));
+        const grain = 0.74 + 0.2 * Math.sin(1.77 * i - 5 * time) + 0.14 * Math.sin(2.61 * i + time * 7);
+        const travelling = Math.exp(-Math.pow((Math.abs(u - 0.5) - age * 0.48) / 0.093, 2)) * pulse;
+        const tone = 0.93 + 0.09 * Math.sin(4.5 * time + u * 7);
+        const amplitude = Math.min(0.421, 0.025 + 0.352 * syllable * modulation * grain * tone + 0.23 * travelling);
+        const a = h * amplitude;
+        shape.moveTo(x, mid - a);
+        shape.lineTo(x, mid + a);
+      }
+      c.strokeStyle = color;
+      c.lineWidth = halfWidth * 2.9;
+      c.globalAlpha = 0.052;
+      c.stroke(shape);
+      c.lineWidth = halfWidth;
+      c.globalAlpha = 1;
+      c.stroke(shape);
+
+      for (let i = 0; i < 3; i++) {
+        const cycle = (time * 0.47 + i / 3) % 1;
+        c.beginPath();
+        c.arc(center, mid, rad * (1 + cycle * 0.98), 0, tau);
+        c.strokeStyle = i === 2 ? "#b6d4ff" : "#ffd1df";
+        c.globalAlpha = Math.pow(1 - cycle, 1.8) * (0.21 + 0.22 * pulse);
+        c.lineWidth = 1.3 + rad * 0.092 * (1 - cycle);
+        c.stroke();
+      }
+    }
+
+    function paint() {
+      if (!pen || !viewWidth || !viewHeight) return;
+      pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pen.clearRect(0, 0, viewWidth, viewHeight);
+      pen.save();
+      draw(pen, viewWidth, viewHeight, seconds, seconds - lastPrompt);
+      pen.restore();
+    }
+
+    function onPrompt() {
+      lastPrompt = seconds;
+      paint();
+    }
+
+    function sizeCanvas() {
+      const { width, height } = canvas.getBoundingClientRect();
+      if (!width || !height) return;
+      const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1450000 / (width * height)));
+      if (width === viewWidth && height === viewHeight && dpr === scale) return;
+      viewWidth = width;
+      viewHeight = height;
+      dpr = scale;
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      paint();
+    }
+
+    function tick(now) {
+      if (!lastTick) lastTick = now;
+      const elapsed = now - lastTick;
+      if (elapsed >= 1000 / targetFps - 0.65) {
+        seconds += Math.min(0.07, elapsed / 1000);
+        lastTick = now;
+        paint();
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    function updatePlayback() {
+      cancelAnimationFrame(frame);
+      lastTick = 0;
+      if (inView && !document.hidden && loginScreen && !loginScreen.classList.contains("hidden")) {
+        frame = requestAnimationFrame(tick);
+      }
+    }
+
+    // Continuous auto-slider loop through sample chat items
+    setInterval(() => {
+      if (!document.hidden && loginScreen && !loginScreen.classList.contains("hidden")) {
+        choose((selection + 1) % examples.length, true);
+      }
+    }, 4200);
+
+    document.addEventListener("visibilitychange", updatePlayback);
+    window.addEventListener("resize", sizeCanvas, { passive: true });
+    if (typeof ResizeObserver === "function") new ResizeObserver(sizeCanvas).observe(canvas);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        updatePlayback();
+      }).observe(canvas);
+    }
+    window.__voiceNotesSync = () => { sizeCanvas(); updatePlayback(); };
+    sizeCanvas();
+    updatePlayback();
+  })();
 
   // --- Helper: Non-blocking In-App Toast Notifications ---
   function showAppToast(message, type = "error", durationMs = 4600) {
@@ -355,7 +617,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (workspaceNavigationOpen && !viewTitle && !currentChatTitle) {
       const item = document.createElement("span");
       item.className = "breadcrumb-item";
-      item.textContent = selectedWsCategory === "All" ? "Workspaces" : `Workspaces (${selectedWsCategory})`;
+      item.textContent = "Workspaces";
       appBreadcrumb.appendChild(item);
     } else {
       const item = document.createElement("span");
@@ -370,6 +632,21 @@ document.addEventListener("DOMContentLoaded", () => {
   // --- Dynamic Per-User Conversation Management ---
   const convCountBadge = document.getElementById("conv-count-badge");
   const conversationsList = document.getElementById("conversations-list");
+  let chatListRequestToken = 0;
+
+  // Stagger only the first screenful, never the whole saved history.
+  function revealItems(list) {
+    if (!list?.getClientRects().length || !list.animate ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const isSidebar = list.classList.contains("conversations-list");
+    const offset = isSidebar ? "-12px 0" : "0 14px";
+    for (let i = 0; i < Math.min(list.children.length, 8); i++) {
+      list.children[i].animate(
+        [{ opacity: 0, translate: offset }, { opacity: 1, translate: "0 0" }],
+        { duration: 360, delay: i * 45, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
+      );
+    }
+  }
 
   function getStorageKey() {
     return "sap_conversations_" + (currentUsername || "guest");
@@ -452,23 +729,51 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function setWorkspaceHubVisible(visible) {
+    workspacesScreen?.classList.toggle("hidden", !visible);
+    messagesContainer?.classList.toggle("hidden", visible);
+    chatInputWrapper?.classList.toggle("hidden", visible);
+    for (const button of [openWsHubBtn, workspaceHubBtn]) {
+      button?.setAttribute("aria-current", visible ? "page" : "false");
+    }
+  }
+
   function closeWorkspaceHub() {
-    if (workspacesScreen) workspacesScreen.classList.add("hidden");
-    if (messagesContainer) messagesContainer.classList.remove("hidden");
-    if (chatInputWrapper) chatInputWrapper.classList.remove("hidden");
+    setWorkspaceHubVisible(false);
     updateBreadcrumb();
   }
 
   function openWorkspaceHub() {
     stopListening();
     if (window.DashboardManager) window.DashboardManager.close();
-    if (messagesContainer) messagesContainer.classList.add("hidden");
-    if (chatInputWrapper) chatInputWrapper.classList.add("hidden");
-    if (workspacesScreen) workspacesScreen.classList.remove("hidden");
+    setWorkspaceHubVisible(true);
     renderWorkspaceCategories();
     renderWorkspaceHub();
+    if (workspaceTreeData.length) revealItems(workspacesGrid);
     loadWorkspaceTreeFromBackend();
     updateBreadcrumb();
+  }
+
+  function renderChatReply(container, text) {
+    container.innerHTML = window.marked ? marked.parse(text) : escapeHtml(text);
+    if (!/\d[+×÷=−]\d/.test(text)) return;
+
+    // Let the browser wrap sums at operators without changing the copied numbers.
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node) {
+      const next = walker.nextNode();
+      const terms = node.data.split(/(?<=\d[+×÷=−])(?=\d)/);
+      if (terms.length > 1) {
+        const fragment = document.createDocumentFragment();
+        terms.forEach((term, i) => {
+          if (i) fragment.append(document.createElement("wbr"));
+          fragment.append(term);
+        });
+        node.replaceWith(fragment);
+      }
+      node = next;
+    }
   }
 
   function selectConversation(sessionId) {
@@ -484,6 +789,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateBreadcrumb();
 
     currentSessionId = sessionId;
+    lastRegularSessionId = sessionId;
     const convs = getUserConversations();
     const conv = convs.find(c => c.id === sessionId);
     if (!conv) return;
@@ -532,7 +838,7 @@ document.addEventListener("DOMContentLoaded", () => {
             bubble.className = "chat-bubble";
 
             const content = document.createElement("div");
-            content.innerHTML = window.marked ? marked.parse(msg.text || "") : escapeHtml(msg.text || "");
+            renderChatReply(content, msg.text || "");
             bubble.appendChild(content);
 
             const chartBox = document.createElement("div");
@@ -615,7 +921,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  if (workspacesBtn) workspacesBtn.addEventListener("click", toggleWorkspaceNavigation);
+  if (chatsTabBtn) {
+    chatsTabBtn.addEventListener("click", () => {
+      switchToChatsTab();
+    });
+  }
+  if (workspacesBtn) {
+    workspacesBtn.addEventListener("click", () => {
+      openWorkspaceNavigation(true);
+    });
+  }
   if (workspaceHubBtn) workspaceHubBtn.addEventListener("click", openWorkspaceHub);
   if (openWsHubBtn) openWsHubBtn.addEventListener("click", openWorkspaceHub);
   if (hubBackChatBtn) hubBackChatBtn.addEventListener("click", closeWorkspaceHub);
@@ -671,11 +986,14 @@ document.addEventListener("DOMContentLoaded", () => {
     workspaceNavigationOpen = true;
     sessionStorage.setItem("sap_workspace_nav_open", "1");
     if (workspaceNavigation) workspaceNavigation.classList.remove("hidden");
+    if (chatsTabBtn) chatsTabBtn.setAttribute("aria-selected", "false");
     if (workspacesBtn) {
       workspacesBtn.classList.add("active");
       workspacesBtn.setAttribute("aria-expanded", "true");
+      workspacesBtn.setAttribute("aria-selected", "true");
     }
     if (appLayout) appLayout.classList.add("workspace-nav-open");
+    if (workspaceTreeData.length) revealItems(workspaceProjectsTree);
     if (fetchTree) loadWorkspaceTreeFromBackend();
     updateBreadcrumb();
   }
@@ -684,17 +1002,40 @@ document.addEventListener("DOMContentLoaded", () => {
     workspaceNavigationOpen = false;
     sessionStorage.setItem("sap_workspace_nav_open", "0");
     if (workspaceNavigation) workspaceNavigation.classList.add("hidden");
+    if (chatsTabBtn) chatsTabBtn.setAttribute("aria-selected", "true");
     if (workspacesBtn) {
       workspacesBtn.classList.remove("active");
       workspacesBtn.setAttribute("aria-expanded", "false");
+      workspacesBtn.setAttribute("aria-selected", "false");
     }
     if (appLayout) appLayout.classList.remove("workspace-nav-open");
     updateBreadcrumb();
   }
 
-  function toggleWorkspaceNavigation() {
-    if (workspaceNavigationOpen) closeWorkspaceNavigation();
-    else openWorkspaceNavigation(true);
+  function switchToChatsTab() {
+    closeWorkspaceNavigation();
+    closeWorkspaceHub();
+    if (window.DashboardManager) window.DashboardManager.close();
+    const convs = getUserConversations();
+    const savedConv = lastRegularSessionId
+      ? convs.find(c => c.id === lastRegularSessionId)
+      : null;
+    if (savedConv) {
+      selectConversation(savedConv.id);
+      return;
+    }
+    if (currentWsId) {
+      currentWsId = null;
+      currentWsName = null;
+      sessionStorage.removeItem("sap_ws_id");
+      sessionStorage.removeItem("sap_ws_name");
+      renderWorkspaceTree();
+      createNewConversation();
+      updateBreadcrumb("New Conversation");
+      return;
+    }
+    renderConversationsList();
+    updateBreadcrumb(currentChatTitle || "New Conversation");
   }
 
   // --- Category & Scoped Search Helpers ---
@@ -711,8 +1052,8 @@ document.addEventListener("DOMContentLoaded", () => {
     hubFocusedWsId = null;
     if (wsClearActiveScopeBtn) wsClearActiveScopeBtn.classList.add("hidden");
     renderWorkspaceCategories();
-    renderWorkspaceTree();
     renderWorkspaceHub();
+    revealItems(workspacesGrid);
     updateBreadcrumb();
   }
 
@@ -726,7 +1067,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return false;
   }
 
-  function getScopedWorkspaces(query, category = selectedWsCategory, focusedWsId = null) {
+  function getScopedWorkspaces(query, category = "All", focusedWsId = null) {
     return workspaceTreeData.filter(ws => {
       if (focusedWsId != null && Number(ws.ws_id) !== Number(focusedWsId)) return false;
       const wsCat = ws.category || "General";
@@ -737,32 +1078,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderWorkspaceCategories() {
     const cats = ["All", ...getAvailableCategories()];
-
-    if (sidebarWsCategories) {
-      sidebarWsCategories.innerHTML = "";
-      cats.forEach(cat => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `sidebar-cat-pill ${selectedWsCategory === cat ? "active" : ""}`;
-        btn.textContent = cat;
-        btn.addEventListener("click", () => setSelectedCategory(cat));
-        sidebarWsCategories.appendChild(btn);
-      });
-    }
-
-    if (sidebarWsScopeHint) {
-      sidebarWsScopeHint.textContent = selectedWsCategory === "All"
-        ? "All"
-        : selectedWsCategory;
-      sidebarWsScopeHint.title = selectedWsCategory === "All"
-        ? "Scope: All Categories"
-        : `Scope: ${selectedWsCategory} category only`;
-    }
-    if (sidebarWsSearchInput) {
-      sidebarWsSearchInput.placeholder = selectedWsCategory === "All"
-        ? "Search all workspaces..."
-        : `Search in ${selectedWsCategory}...`;
-    }
 
     if (wsCategoryTabs) {
       wsCategoryTabs.innerHTML = "";
@@ -1171,6 +1486,8 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadWorkspaceTreeFromBackend() {
     if (!currentUserId || !workspaceProjectsTree) return;
     const requestToken = ++workspaceTreeRequestToken;
+    workspaceProjectsTree.setAttribute("aria-busy", "true");
+    workspacesGrid.setAttribute("aria-busy", "true");
     try {
       const res = await fetch(`/api/v1/ws/tree/${currentUserId}`, { cache: "no-store" });
       if (requestToken !== workspaceTreeRequestToken) return;
@@ -1225,10 +1542,19 @@ document.addEventListener("DOMContentLoaded", () => {
       renderWorkspaceCategories();
       renderWorkspaceTree();
       renderWorkspaceHub();
+      if (!previousById.size) {
+        revealItems(workspaceProjectsTree);
+        revealItems(workspacesGrid);
+      }
     } catch (e) {
       if (requestToken !== workspaceTreeRequestToken) return;
       console.warn("Could not load workspace tree:", e);
       workspaceProjectsTree.innerHTML = '<div class="workspace-section-empty">Could not load workspaces</div>';
+    } finally {
+      if (requestToken === workspaceTreeRequestToken) {
+        workspaceProjectsTree.removeAttribute("aria-busy");
+        workspacesGrid.removeAttribute("aria-busy");
+      }
     }
   }
 
@@ -1237,12 +1563,12 @@ document.addEventListener("DOMContentLoaded", () => {
     workspaceProjectsTree.innerHTML = "";
 
     const query = sidebarWsSearch.trim();
-    const visibleWorkspaces = getScopedWorkspaces(query, selectedWsCategory);
+    const visibleWorkspaces = getScopedWorkspaces(query);
 
     if (visibleWorkspaces.length === 0) {
       const msg = query
-        ? `No matches for "${escapeHtml(query)}" in ${escapeHtml(selectedWsCategory)}`
-        : `No workspaces in ${escapeHtml(selectedWsCategory)} yet`;
+        ? `No matches for "${escapeHtml(query)}"`
+        : "No workspaces yet";
       workspaceProjectsTree.innerHTML = `<div class="workspace-section-empty">${msg}</div>`;
       return;
     }
@@ -1384,7 +1710,7 @@ document.addEventListener("DOMContentLoaded", () => {
         dashboardList.className = "workspace-section-list workspace-dashboard-list";
         if (ws.dashboardsExpanded) {
           if (ws.dashboardsLoading) {
-            dashboardList.innerHTML = '<div class="workspace-section-empty">Loading...</div>';
+            dashboardList.innerHTML = '<div class="workspace-section-empty loading-label" role="status">Loading dashboards…</div>';
           } else if (ws.dashboardsError) {
             dashboardList.innerHTML = `<div class="workspace-section-empty">${escapeHtml(ws.dashboardsError)}</div>`;
           } else if (filteredDashboards.length === 0) {
@@ -1523,7 +1849,7 @@ document.addEventListener("DOMContentLoaded", () => {
         bubble.className = "chat-bubble";
 
         const content = document.createElement("div");
-        content.innerHTML = window.marked ? marked.parse(msg.text || "") : escapeHtml(msg.text || "");
+        renderChatReply(content, msg.text || "");
         bubble.appendChild(content);
 
         const chartBox = document.createElement("div");
@@ -1575,6 +1901,7 @@ document.addEventListener("DOMContentLoaded", () => {
     closeWorkspaceHub();
     if (window.DashboardManager) window.DashboardManager.close();
     currentSessionId = "sess_" + Date.now();
+    lastRegularSessionId = null;
     messagesList.innerHTML = "";
     emptyState.classList.remove("hidden");
     renderConversationsList();
@@ -1674,29 +2001,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     saveUserConversations(convs);
+    lastRegularSessionId = currentSessionId;
     renderConversationsList();
   }
 
   // --- 2. Password Visibility Toggle ---
   if (togglePasswordBtn && passwordInput) {
-    const eyeOpenSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
-    const eyeClosedSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
     togglePasswordBtn.addEventListener("click", () => {
-      const isPassword = passwordInput.getAttribute("type") === "password";
-      passwordInput.setAttribute("type", isPassword ? "text" : "password");
-      togglePasswordBtn.innerHTML = isPassword ? eyeClosedSvg : eyeOpenSvg;
+      const show = passwordInput.getAttribute("type") === "password";
+      passwordInput.setAttribute("type", show ? "text" : "password");
+      togglePasswordBtn.setAttribute("aria-pressed", String(show));
+      togglePasswordBtn.setAttribute("aria-label", show ? "Hide password" : "Show password");
     });
   }
 
   async function syncRecentChatsFromBackend() {
     if (!currentUserId) return;
+    const requestToken = ++chatListRequestToken;
+    conversationsList.setAttribute("aria-busy", "true");
     try {
       const res = await fetch(`/api/v1/chats/${currentUserId}`, { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
+      if (requestToken !== chatListRequestToken) return;
       if (!data || !Array.isArray(data.chats) || data.chats.length === 0) return;
 
       const existing = getUserConversations();
+      const hadCachedChats = existing.length > 0;
       const byBackendId = new Map(
         existing
           .filter(c => c.backendChatId != null)
@@ -1730,9 +2061,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (changed) {
         saveUserConversations(existing);
         renderConversationsList();
+        if (!hadCachedChats) revealItems(conversationsList);
       }
     } catch (err) {
       console.warn("Could not sync recent chats from backend:", err);
+    } finally {
+      if (requestToken === chatListRequestToken) conversationsList.removeAttribute("aria-busy");
     }
   }
 
@@ -1761,6 +2095,7 @@ document.addEventListener("DOMContentLoaded", () => {
       console.warn("Error rendering conversations list", e);
     }
     createNewConversation();
+    revealItems(conversationsList);
   }
 
   function showLogin() {
@@ -1775,6 +2110,10 @@ document.addEventListener("DOMContentLoaded", () => {
     currentWsName = null;
     workspaceTreeData = [];
     workspaceTreeRequestToken += 1;
+    chatListRequestToken += 1;
+    conversationsList.removeAttribute("aria-busy");
+    workspaceProjectsTree.removeAttribute("aria-busy");
+    workspacesGrid.removeAttribute("aria-busy");
     dashboardRequestTokens.clear();
     sessionStorage.setItem("sap_workspace_nav_open", "0");
     workspaceNavigationOpen = false;
@@ -1785,6 +2124,7 @@ document.addEventListener("DOMContentLoaded", () => {
     currentChatId = null;
     currentQuesId = 1;
     currentChatTitle = null;
+    lastRegularSessionId = null;
     appScreen.classList.add("hidden");
     loginScreen.classList.remove("hidden");
     document.documentElement.classList.remove("has-session");
@@ -1792,6 +2132,9 @@ document.addEventListener("DOMContentLoaded", () => {
     loginError.classList.add("hidden");
     if (conversationsList) conversationsList.innerHTML = "";
     if (convCountBadge) convCountBadge.textContent = "0";
+    if (typeof window.__voiceNotesSync === "function") {
+      requestAnimationFrame(window.__voiceNotesSync);
+    }
   }
 
   loginForm.addEventListener("submit", async (e) => {
@@ -1809,7 +2152,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const submitBtn = document.getElementById("login-btn");
     submitBtn.disabled = true;
-    submitBtn.innerHTML = `<span>Connecting SAP HANA Gateway...</span>`;
+    submitBtn.innerHTML = `<span>Connecting SAP HANA...</span>`;
 
     try {
       const res = await fetch("/api/v1/login", {
@@ -1854,7 +2197,7 @@ document.addEventListener("DOMContentLoaded", () => {
       loginError.classList.remove("hidden");
     } finally {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = `<span>Find Out</span><span class="btn-arrow">→</span>`;
+      submitBtn.innerHTML = `<span>Sign In</span><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M4 12h15m-6.5-6.5L19 12l-6.5 6.5"/></svg>`;
     }
   });
 
@@ -1884,6 +2227,12 @@ document.addEventListener("DOMContentLoaded", () => {
   newChatBtn.addEventListener("click", () => {
     createBackendConversation();
   });
+
+  if (miniNewChatBtn) {
+    miniNewChatBtn.addEventListener("click", () => {
+      createBackendConversation();
+    });
+  }
 
   // --- 5. Unified Prompt Submission ---
   function submitCurrentPrompt() {
@@ -2131,10 +2480,10 @@ document.addEventListener("DOMContentLoaded", () => {
     bubbleEl.className = "chat-bubble";
     bubbleEl.id = msgId;
     bubbleEl.innerHTML = `
-      <div class="thinking-card" id="thinking_${msgId}">
+      <div class="thinking-card" role="status" id="thinking_${msgId}">
         <div class="thinking-header">
-          <div class="thinking-spinner">
-            <span class="thinking-sparkle">✦</span>
+          <div class="thinking-wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
           </div>
           <span class="thinking-label">NEXATIV AI is querying SAP HANA...</span>
         </div>
@@ -2177,6 +2526,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let isClarification = false;
 
     const contentContainer = document.createElement("div");
+    contentContainer.className = "assistant-response";
     const chartContainer = document.createElement("div");
     const excelContainer = document.createElement("div");
     const pdfContainer = document.createElement("div");
@@ -2239,7 +2589,7 @@ document.addEventListener("DOMContentLoaded", () => {
               }
 
               fullResponse += chunk.text;
-              contentContainer.innerHTML = window.marked ? marked.parse(fullResponse) : escapeHtml(fullResponse);
+              renderChatReply(contentContainer, fullResponse);
               scrollToBottom();
             } else if (chunk.type === "visual") {
               capturedVisual = chunk.visual;
@@ -2326,7 +2676,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         fullResponse = cleanLines.join("\n").trim();
-        contentContainer.innerHTML = window.marked ? marked.parse(fullResponse) : escapeHtml(fullResponse);
+        renderChatReply(contentContainer, fullResponse);
 
         if (followups.length > 0) {
           const wrap = document.createElement("div");
@@ -2478,7 +2828,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const chatPalette = ["#3B8FD6", "#3FBDEB", "#3A5FB0", "#F0A46C", "#2E86C9"];
+      const chatPalette = ["#AB3368", "#EF7337", "#FF7D96", "#6A94FF", "#461328"];
       const decodedData = decodePlotlyTypedValue(chart.plotly_fig.data || []).map((trace, idx) => {
         if (!trace || typeof trace !== "object") return trace;
         const color = chatPalette[idx % chatPalette.length];
@@ -2493,27 +2843,27 @@ document.addEventListener("DOMContentLoaded", () => {
       const decodedLayout = decodePlotlyTypedValue(chart.plotly_fig.layout || {});
       delete decodedLayout.template;
       decodedLayout.autosize = true;
-      decodedLayout.font = { color: "#10151B", family: "Manrope, Inter, sans-serif", size: 12 };
+      decodedLayout.font = { color: "#272224", family: "Montserrat, sans-serif", size: 12 };
       decodedLayout.paper_bgcolor = "rgba(0,0,0,0)";
       decodedLayout.plot_bgcolor = "rgba(0,0,0,0)";
-      decodedLayout.colorway = ["#3B8FD6", "#3FBDEB", "#3A5FB0", "#F0A46C", "#2E86C9"];
+      decodedLayout.colorway = ["#AB3368", "#EF7337", "#FF7D96", "#6A94FF", "#461328"];
       decodedLayout.hoverlabel = {
         bgcolor: "#FFFFFF",
-        font: { color: "#10151B", family: "Manrope, Inter, sans-serif", size: 12 },
-        bordercolor: "#3B8FD6"
+        font: { color: "#272224", family: "Montserrat, sans-serif", size: 12 },
+        bordercolor: "#AB3368"
       };
       decodedLayout.xaxis = {
         ...(decodedLayout.xaxis || {}),
-        gridcolor: "rgba(16, 21, 27, 0.07)",
-        linecolor: "rgba(16, 21, 27, 0.16)",
-        color: "#526071",
+        gridcolor: "rgba(112, 83, 101, 0.08)",
+        linecolor: "rgba(112, 83, 101, 0.18)",
+        color: "#655E62",
         automargin: true
       };
       decodedLayout.yaxis = {
         ...(decodedLayout.yaxis || {}),
-        gridcolor: "rgba(16, 21, 27, 0.07)",
-        linecolor: "rgba(16, 21, 27, 0.16)",
-        color: "#526071",
+        gridcolor: "rgba(112, 83, 101, 0.08)",
+        linecolor: "rgba(112, 83, 101, 0.18)",
+        color: "#655E62",
         automargin: true
       };
 

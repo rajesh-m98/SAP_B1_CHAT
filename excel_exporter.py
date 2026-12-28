@@ -145,7 +145,7 @@ ID_COL_PATTERN = re.compile(
 
 def _style_worksheet(ws, df: pd.DataFrame):
     """Applies header styling, Indian number formatting, auto-filter, frozen header, and column widths."""
-    header_fill = PatternFill(start_color="3A5FB0", end_color="3A5FB0", fill_type="solid")
+    header_fill = PatternFill(start_color="AB3368", end_color="AB3368", fill_type="solid")
     header_font = Font(color="FFFFFF", bold=True)
 
     for col_idx, col_name in enumerate(df.columns, start=1):

@@ -147,6 +147,58 @@ def get_conversation_history(u_id: int, chat_id: int, n: int | None = None) -> l
         return []
 
 
+def get_last_completed_qa(u_id: int, chat_id: int):
+
+    rows = get_conversation_history(
+        u_id=u_id,
+        chat_id=chat_id,
+        n=1
+    )
+
+    if not rows:
+        return None
+
+    # Get the latest question ID
+    latest_ques_id = max(
+        int(row.get("QUES_ID") or row.get("ques_id") or 0)
+        for row in rows
+    )
+
+    # Keep only records belonging to that question ID
+    latest_rows = [
+        row for row in rows
+        if int(row.get("QUES_ID") or row.get("ques_id") or 0)
+        == latest_ques_id
+    ]
+
+    user_row = next(
+        (
+            row for row in latest_rows
+            if str(row.get("ROLE") or row.get("role") or "").lower()
+            == "user"
+        ),
+        None
+    )
+
+    assistant_row = next(
+        (
+            row for row in latest_rows
+            if str(row.get("ROLE") or row.get("role") or "").lower()
+            == "assistant"
+        ),
+        None
+    )
+
+    if not user_row or not assistant_row:
+        return None
+
+    return {
+        "original_question": user_row.get("CONTEXT") or user_row.get("context"),
+        "original_answer": assistant_row.get("CONTEXT") or assistant_row.get("context"),
+        "ques_id": latest_ques_id
+    }
+
+
 def build_context_messages(u_id: int, chat_id: int, current_question: str, n: int | None = None) -> list[dict]:
     """Converts fetched HANA rows into Claude's messages list."""
     rows = get_conversation_history(u_id=u_id, chat_id=chat_id, n=n)

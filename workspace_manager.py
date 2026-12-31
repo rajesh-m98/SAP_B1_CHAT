@@ -124,6 +124,48 @@ def get_ws_conversation_history(u_id: int, ws_id: int, chat_id: int, n: int | No
         print(f"get_ws_conversation_history error: {e}", flush=True)
         return []
 
+def get_last_completed_ws_qa(u_id: int, ws_id: int, chat_id: int):
+    rows = get_ws_conversation_history(
+        u_id=u_id,
+        ws_id=ws_id,
+        chat_id=chat_id,
+        n=1
+    )
+
+    if not rows:
+        return None
+
+    latest_ques_id = max(
+        int(_row_value(row, "QUES_ID", "questionId", "questionID") or 0)
+        for row in rows
+    )
+
+    latest_rows = [
+        row for row in rows
+        if int(_row_value(row, "QUES_ID", "questionId", "questionID") or 0)
+        == latest_ques_id
+    ]
+
+    user_row = next(
+        (row for row in latest_rows
+         if str(_row_value(row, "ROLE") or "").lower() == "user"),
+        None
+    )
+
+    assistant_row = next(
+        (row for row in latest_rows
+         if str(_row_value(row, "ROLE") or "").lower() == "assistant"),
+        None
+    )
+
+    if not user_row or not assistant_row:
+        return None
+
+    return {
+        "original_question": _row_value(user_row, "CONTEXT"),
+        "original_answer": _row_value(assistant_row, "CONTEXT"),
+        "ques_id": latest_ques_id
+    }
 
 def build_ws_context_messages(u_id: int, ws_id: int, chat_id: int, current_question: str, n: int | None = None) -> list[dict]:
     """Builds Claude message list scoped strictly to (U_ID, WS_ID, CHAT_ID)."""

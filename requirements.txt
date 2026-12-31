@@ -12,3 +12,6 @@ plotly-express
 yake
 duckdb
 cryptography
+sounddevice
+APScheduler>=3.10,<4
+tzdata

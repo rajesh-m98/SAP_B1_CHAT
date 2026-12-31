@@ -14,6 +14,9 @@ from fastapi.responses import StreamingResponse
 from datetime import datetime
 from chart_generator import build_visual_from_summary
 from entity_cache import smart_spell_check, refresh_ram_dictionary
+from email_scheduler import start_email_scheduler, stop_email_scheduler
+from email_database import create_scheduled_email_table
+from zoneinfo import ZoneInfo
 #from sqlite_cache import init_db, get_cached_sql, save_cached_sql
 
 from conversation_cache import (
@@ -21,6 +24,7 @@ from conversation_cache import (
     insert_conversation_turn,
     get_next_chat_id,
     get_next_ques_id,
+    get_last_completed_qa
 )
 
 from workspace_manager import (
@@ -31,6 +35,7 @@ from workspace_manager import (
     insert_ws_conversation_turn,
     get_user_workspaces_tree,
     get_user_recent_chats,
+    get_last_completed_ws_qa
 )
 from workspace_meta import (
     init_workspace_meta_db,
@@ -38,6 +43,13 @@ from workspace_meta import (
     get_user_workspace_meta_map,
     list_user_meta_workspace_ids,
     list_user_categories,
+)
+
+from email_scheduled import (
+    create_scheduled_email_table,
+    save_scheduled_email,
+    start_scheduler,
+    update_job_status
 )
 
 from excel_exporter import router as excel_router
@@ -69,7 +81,6 @@ client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 # Effort can be tuned from .env: low / medium / high.
 EFFORT_SQL = os.getenv("CLAUDE_EFFORT_SQL", "medium")      # calls that write SQL
 EFFORT_ANSWER = os.getenv("CLAUDE_EFFORT_ANSWER", "low")   # calls that only write the answer
-
 
 def llm_options(effort: str) -> dict:
     """Extra request options for Sonnet 5.5 (sent via extra_body so any SDK version accepts them)."""
@@ -288,10 +299,64 @@ app.include_router(pdf_router)
 
 @app.on_event("startup")
 def startup_event():
+    create_scheduled_email_table()
+
+@app.on_event("startup")
+def startup_event():
     init_workspace_meta_db()
+    # Initialize scheduled email database table
+    create_scheduled_email_table()
+
+    # Start scheduled email processor
+    start_email_scheduler()
+    logger.info("Scheduled email scheduler started.")
+
     logger.info("Starting background RAM dictionary fetch...")
     thread = threading.Thread(target=refresh_ram_dictionary, daemon=True)
     thread.start()
+
+@app.on_event("shutdown")
+def shutdown_event():
+    stop_email_scheduler()
+    logger.info("Scheduled email scheduler stopped.")
+
+@app.post("/api/schedule-email")
+def schedule_email(request: ScheduleEmailRequest):
+
+    scheduled_at = request.scheduled_at
+
+    # Ensure the date and time include a timezone
+    if scheduled_at.tzinfo is None:
+        raise HTTPException(
+            status_code=400,
+            detail="scheduled_at must include a timezone"
+        )
+
+    # Convert scheduled time to India Standard Time
+    scheduled_at = scheduled_at.astimezone(ZoneInfo("Asia/Kolkata"))
+
+    # Check that the scheduled time is in the future
+    if scheduled_at <= datetime.now(ZoneInfo("Asia/Kolkata")):
+        raise HTTPException(
+            status_code=400,
+            detail="Scheduled time must be in the future"
+        )
+
+    email_id = save_scheduled_email(
+        user_id=request.u_id,
+        question=request.question,
+        answer=request.answer,
+        email_to=request.email_to,
+        scheduled_at=scheduled_at,
+        excel_path=request.excel_path,
+    )
+
+    return {
+        "message": "Email scheduled successfully",
+        "email_id": email_id,
+        "scheduled_at": scheduled_at.isoformat(),
+    }
+
 
 #class AskRequest(BaseModel):
     #question: str
@@ -328,6 +393,13 @@ class UpdateWorkspaceMetaRequest(BaseModel):
     category: str | None = "General"
     description: str | None = ""
 
+class ScheduleEmailRequest(BaseModel):
+    u_id: int
+    question: str
+    answer: str
+    email_to: str
+    scheduled_at: datetime
+    excel_path: str | None = None
 
 class VisualRebuildItem(BaseModel):
     key: str
@@ -811,7 +883,6 @@ def fetch_workspace_dashboard(u_id: int, ws_id: int, dhb_id: int):
         logger.error("Dashboard open failed: %s", exc)
         raise HTTPException(status_code=500, detail="Could not open dashboard")
 
-
 @app.post("/api/v1/ask")
 def ask_copilot(request: AskRequest):
     def generate_stream():
@@ -1124,6 +1195,11 @@ def ask_copilot(request: AskRequest):
             # Initialize these two once so they are safe across all 3 save blocks
             insert_sql = None
             question_text = request.question.translate(str.maketrans("", "", "'’‘"))
+
+            if request.ws_id:
+                previous_qa = get_last_completed_ws_qa(u_id=request.u_id,ws_id=request.ws_id,chat_id=request.chat_id)
+            else:
+                previous_qa = get_last_completed_qa(u_id=request.u_id,chat_id=request.chat_id)
 
             # ADD persist_turn (inside generate_stream, right before max_loops = 6)
             def persist_turn(ans_text: str, sql_str: str | None, in_tok: int = 0, out_tok: int = 0) -> str:

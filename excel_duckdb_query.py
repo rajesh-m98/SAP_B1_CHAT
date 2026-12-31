@@ -15,7 +15,7 @@ import requests
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
-from config import DB_API_KEY, FILE_INSERT_URL, FILE_SELECT_URL
+from config import DB_API_KEY, FILE_INSERT_URL, FILE_SELECT_URL,UPDATE_URL
 
 router = APIRouter(prefix="/api", tags=["Project Files Excel AI"])
 
@@ -27,6 +27,11 @@ EXCEL_CLAUDE_MODEL = os.getenv("EXCEL_CLAUDE_MODEL", os.getenv("CLAUDE_MODEL", "
 EFFORT_SQL = os.getenv("CLAUDE_EFFORT_SQL", "medium")
 EFFORT_ANSWER = os.getenv("CLAUDE_EFFORT_ANSWER", "low")
 
+
+HEADERS = {
+    "Content-Type": "application/json",
+    "QIKCHAT-API-KEY": DB_API_KEY,
+}
 
 def llm_options(effort: str) -> dict:
     """Extra request options for Sonnet 5.5 (sent via extra_body so any SDK version accepts them)."""
@@ -170,6 +175,37 @@ def post_file_record_to_api(payload: dict[str, Any]) -> dict[str, Any]:
         raise RuntimeError(f"File Insert API Error: {data}")
     return data if isinstance(data, dict) else {"result": data}
 
+
+def deactivate_file_record(u_id: int,file_id: int,project_id: int,) -> None:
+
+    sql = (
+        f'UPDATE {_table_ref()} '
+        f'SET "FILE_STATUS"=\'INACTIVE\', '
+        f'WHERE "USER_ID"={int(u_id)} '
+        f'AND "FILE_ID"={int(file_id)} '
+        f'AND "PROJECT_ID"={int(project_id)}'
+    )
+
+    response = requests.post(
+        UPDATE_URL,
+        headers=HEADERS,
+        data=sql,
+        timeout=120,
+    )
+
+    response.raise_for_status()
+
+    if response.text:
+        try:
+            data = response.json()
+        except json.JSONDecodeError:
+            return
+
+        if isinstance(data, dict) and any(
+            key.lower() in {"error", "errormessage"} for key in data
+        ):
+            raise RuntimeError(f"File deactivation API error: {data}")
+        
 
 def _get_next_project_id(user_id: int) -> int:
     """Returns MAX(PROJECT_ID) + 1 for this user via FILE_SELECT_URL (0 -> 1, 1 -> 2, etc.)."""
